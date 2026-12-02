@@ -72,6 +72,8 @@ public class AudioManager : MonoBehaviour
         }
 
         source = GetComponent<AudioSource>();
+        // The 2014 tracks were imported as 2D sounds; Unity 6 keeps that here, and the source defaults to 3D.
+        source.spatialBlend = 0f;
         audioTracks = new List<string>();
         foreach (string path in Constants.paths)
             audioTracks.Add(path);
