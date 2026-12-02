@@ -20,81 +20,50 @@
 		along with Deriva.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class SSMenu : MonoBehaviour
 {
     #region FIELDS AND PROPERTIES
 
-    public Texture txtBG, txtBtn;
     public float showTime = 5f;
+    [SerializeField] private Button cameraButton;
 
-    private bool showing;
-    private Rect menuBg;
-    private int menuWidth;
-    private int menuHeight;
-    private int parcialHeight;
-    private int btnWidth;
+    //Raised by the camera button
+    public static event Action ScreenshotRequested;
+
+    private RectTransform area;
+    private float offset;  //How far above its fully shown position the menu is, in canvas units
     private bool acceptInput;
+
+    //At rest the lower third stays visible
+    private float HiddenOffset
+    {
+        get { return area.rect.height * 2 / 3; }
+    }
 
     #endregion
 
 
-    #region PERSISTENT SINGLETON STUFF
-
-    //Private reference only this class can access
-    private static SSMenu instance;
-
-    //Public reference the other classes will use
-    public static SSMenu Instance
-    {
-        get
-        {
-            //If instance hasn't been set yet, grab it from the scene
-            //This will only happen the first time this reference is used
-            if (instance == null)
-                instance = GameObject.FindAnyObjectByType<SSMenu>();
-
-            //Tells Unity not to destroy this object when loading a new scene
-            DontDestroyOnLoad(instance.gameObject);
-
-            return instance;
-        }
-    }
+    public static SSMenu Instance { get; private set; }
 
 
     void Awake()
     {
-        if (instance == null)
-        {
-            //If I am the first instance, make me the singleton
-            instance = this;
-            DontDestroyOnLoad(this);
-        }
-        else
-        {
-            //If a singleton already exists and you find another reference in scene, destroy it!
-            if (this != instance)
-                Destroy(this.gameObject);
-        }
-
-        //Adapting to different screen sizes
-        menuHeight = Screen.height * 9 / 40;
-        menuWidth = (int)(txtBG.width * ((float)menuHeight / txtBG.height));  //Make witdh proportional to height
-        parcialHeight = menuHeight * 2 / 3;
-        btnWidth = parcialHeight - 15;
+        Instance = this;
+        area = (RectTransform)transform;
+        cameraButton.onClick.AddListener(TakeScreenshot);
 
         DisableMenu();
     }
 
-    #endregion
-
 
     public void EnableMenu()
     {
-        menuBg = new Rect((Screen.width - menuWidth) / 2, -parcialHeight, menuWidth, menuHeight);
-        showing = true;
+        SetOffset(HiddenOffset);
         acceptInput = true;
 
         gameObject.SetActive(true);
@@ -107,17 +76,10 @@ public class SSMenu : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    void OnGUI()
+    void SetOffset(float value)
     {
-        if (!showing)
-            return;
-
-        //Draw menu background
-        GUI.DrawTexture(menuBg, txtBG);
-
-        //Screenshot button
-        if (GUI.Button(new Rect(15, menuBg.y + 5, btnWidth, btnWidth), txtBtn))
-            TakeScreenshot();
+        offset = value;
+        area.anchoredPosition = new Vector2(0, offset);
     }
 
     void ShowSSMenu(Touch startTouch, Touch endTouch, Swipe direction = Swipe.NONE)
@@ -136,29 +98,27 @@ public class SSMenu : MonoBehaviour
 
     IEnumerator Show()
     {
-        //showing = true;
         acceptInput = false;
 
         //Slide the menu down
-        while (menuBg.y < -1)
+        while (offset > 1)
         {
-            menuBg.y = Mathf.Lerp(menuBg.y, 0, 5 * Time.deltaTime);
+            SetOffset(Mathf.Lerp(offset, 0, 5 * Time.deltaTime));
             yield return 0;
         }
-        menuBg.y = 0;
+        SetOffset(0);
     }
 
     IEnumerator Hide()
     {
         //Slide the menu up
-        while (menuBg.y > -parcialHeight + 1)
+        while (offset < HiddenOffset - 1)
         {
-            menuBg.y = Mathf.Lerp(menuBg.y, -parcialHeight, 6 * Time.deltaTime);
+            SetOffset(Mathf.Lerp(offset, HiddenOffset, 6 * Time.deltaTime));
             yield return 0;
         }
-        menuBg.y = -parcialHeight;
+        SetOffset(HiddenOffset);
 
-        //showing = false;
         acceptInput = true;
     }
 
@@ -172,6 +132,7 @@ public class SSMenu : MonoBehaviour
 
     void TakeScreenshot()
     {
-        // TODO(F006): capture and save to the gallery.
+        //Capturing and saving belong to the listener (F006)
+        ScreenshotRequested?.Invoke();
     }
 }

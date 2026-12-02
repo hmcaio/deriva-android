@@ -11,6 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One line per e
 - Glows around Fractals, replacing the light halos that URP does not draw.
 - Fractal and Portal lights as bright as in 2014.
 - Fractals change color with the music again, and the music no longer fades as the Nave flies away.
+- The screen fades, ambient tint, tutorial circle and screenshot menu, rebuilt on uGUI.
 
 ### Removed
 

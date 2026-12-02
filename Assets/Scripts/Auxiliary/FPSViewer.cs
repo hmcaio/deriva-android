@@ -1,49 +1,35 @@
-﻿using UnityEngine;
-using System.Collections;
+﻿// SPDX-License-Identifier: GPL-3.0-or-later
+using UnityEngine;
+using UnityEngine.UI;
 
-// TODO(F003): replace the removed GUIText with a uGUI readout for development builds.
+// Frames per second, shown in development builds and the Editor only.
+[RequireComponent(typeof(Text))]
 public class FPSViewer : MonoBehaviour
 {
-    public float updateInterval = 0.5F;
+    public float updateInterval = 0.5f;
 
-    #region PERSISTENT SINGLETON STUFF
-
-    //Private reference only this class can access
-    private static FPSViewer instance;
-
-    //Public reference the other classes will use
-    public static FPSViewer Instance
-    {
-        get
-        {
-            //If instance hasn't been set yet, grab it from the scene
-            //This will only happen the first time this reference is used
-            if (instance == null)
-                instance = GameObject.FindAnyObjectByType<FPSViewer>();
-
-            //Tells Unity not to destroy this object when loading a new scene
-            DontDestroyOnLoad(instance.gameObject);
-
-            return instance;
-        }
-    }
-
+    private Text text;
+    private float elapsed;
+    private int frames;
 
     void Awake()
     {
-        if (instance == null)
-        {
-            //If I am the first instance, make me the singleton
-            instance = this;
-            DontDestroyOnLoad(this);
-        }
-        else
-        {
-            //If a singleton already exists and you find another reference in scene, destroy it!
-            if (this != instance)
-                Destroy(this.gameObject);
-        }
+        text = GetComponent<Text>();
+
+        if (!Debug.isDebugBuild)
+            gameObject.SetActive(false);
     }
 
-    #endregion
+    void Update()
+    {
+        elapsed += Time.unscaledDeltaTime;
+        frames++;
+
+        if (elapsed < updateInterval)
+            return;
+
+        text.text = (frames / elapsed).ToString("F0") + " FPS";
+        elapsed = 0f;
+        frames = 0;
+    }
 }

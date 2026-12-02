@@ -58,7 +58,6 @@ public class GameMaster : MonoBehaviour
         }
     }
     public Texture2D empty, full;
-    public GameObject prefabTutorial;
     public delegate void ProgressUpdatedEvent(int p);
     public ProgressUpdatedEvent OnProgressUpdated;
     public delegate void SceneLoadedEvent();
@@ -78,7 +77,6 @@ public class GameMaster : MonoBehaviour
         get { return isFirstTime; }
     }
     private bool ok;
-    // TODO(F003): draw the fader and the ambient overlay with uGUI. The fade is still computed so load timing holds.
     private Color faderColor = new Color(130f/256f, 130f/256f, 216f/256f, 1f);
 
 
@@ -134,6 +132,7 @@ public class GameMaster : MonoBehaviour
         //Start playing audio through the manager
         AudioManager.Instance.PlayAudio(AudioManager.AudioTracks.MENU, true, 0f, 4f, 1f);
 
+        SetFaderAlpha(1f);  //Start covered, then fade in
         StartCoroutine(ScreenFadeToClear(Constants.FADE_NORMAL));
 
         //Register the handler to the hardware back button event
@@ -142,8 +141,7 @@ public class GameMaster : MonoBehaviour
         //Tell the manager to start touch input handling
         StartCoroutine(TouchInputManager.Update());
 
-        //Instantiate and show the touch tutorial
-        Instantiate(prefabTutorial, Vector3.zero, Quaternion.identity);
+        //Show the touch tutorial
         TouchTut.Instance.Show();
 
         gameState = GameState.MAIN_MENU;
@@ -210,8 +208,6 @@ public class GameMaster : MonoBehaviour
     /// <returns></returns>
     IEnumerator LoadScene(string level, bool showProgress, CallBackMethod method, float fadeOutSpeed, float fadeInSpeed)
     {
-        //TODO: Doesn't work when showProgress equals false! See OnGUI method
-
         //Fade screen to black
         StartCoroutine(ScreenFadeToBlack(fadeOutSpeed));
 
@@ -337,6 +333,12 @@ public class GameMaster : MonoBehaviour
         Application.Quit();
     }
 
+    void SetFaderAlpha(float alpha)
+    {
+        faderColor.a = alpha;
+        Hud.Instance.SetFade(faderColor);
+    }
+
     /// <summary>
     /// "Asynchronous" screen fade in effect
     /// </summary>
@@ -352,10 +354,10 @@ public class GameMaster : MonoBehaviour
         isFading = true;  //Change the flag
         while (faderColor.a > 0.001f)  //The fade effect
         {
-            faderColor.a = Mathf.Clamp01(1f - Mathf.Pow((Time.time - start) / fadeSpeed, 2));
+            SetFaderAlpha(Mathf.Clamp01(1f - Mathf.Pow((Time.time - start) / fadeSpeed, 2)));
             yield return 0;
         }
-        faderColor.a = 0f;
+        SetFaderAlpha(0f);
         isFading = false;  //Change the flag
 
         if (method != null)
@@ -377,7 +379,7 @@ public class GameMaster : MonoBehaviour
         isFading = true;  //Change the flag
         while (faderColor.a < 0.999f)  //The fade effect
         {
-            faderColor.a = Mathf.Clamp01(Mathf.Pow((Time.time - start) / fadeSpeed, 2));
+            SetFaderAlpha(Mathf.Clamp01(Mathf.Pow((Time.time - start) / fadeSpeed, 2)));
             yield return 0;
         }
         isFading = false;  //Change the flag
