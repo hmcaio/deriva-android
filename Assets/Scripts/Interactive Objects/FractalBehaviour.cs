@@ -36,6 +36,8 @@ public class FractalBehaviour : MonoBehaviour, IColorListener
             isFlocking = value;
         }
     }
+    //2014 added 0.2 N in each of its 45 frames a second, which the next physics step applied
+    const float FLOCK_FORCE = 0.2f, FPS_2014 = 45f;
     private Vector3 dest;
     private Rigidbody body;
     private Renderer rend;
@@ -74,13 +76,14 @@ public class FractalBehaviour : MonoBehaviour, IColorListener
             AudioManager.Instance.RemoveListener(this, 0);
     }
 
-    void Update()
+    void FixedUpdate()
     {
         if (!isFlocking)
             return;
 
         //Move towards the destination
-        body.AddForce((dest - transform.position).normalized * 0.2f, ForceMode.Force);
+        float force = FLOCK_FORCE * FPS_2014 * Time.fixedDeltaTime;
+        body.AddForce((dest - transform.position).normalized * force, ForceMode.Force);
     }
 
     public void OnColorUpdatedHandler(Color color, float value)

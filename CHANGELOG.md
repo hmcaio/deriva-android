@@ -19,6 +19,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One line per e
 - The screen stays on while the game is open.
 - A hold cut off by leaving the app no longer keeps the Nave thrusting.
 - Returning to the app during Sightseeing does not turn the Nave, however the phone is now held.
+- Spinning objects are capped at the 2014 speed again.
+- The big triangles and big Fractals are solid again and turn slowly, instead of letting the Nave through while spinning wildly.
+- Fractals flock with their 2014 strength at any frame rate.
 
 ### Removed
 
