@@ -440,6 +440,7 @@ GameObject:
   - component: {fileID: 7059523651730832377}
   - component: {fileID: 5495734404703238986}
   - component: {fileID: 7951755199478815928}
+  - component: {fileID: 3336586979058427905}
   m_Layer: 5
   m_Name: Hud
   m_TagString: Untagged
@@ -546,6 +547,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hud
   fader: {fileID: 8230062156004217879}
+--- !u!114 &3336586979058427905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6308113654822703220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08c25ff0469854a458b1021313334c48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Screenshot
 --- !u!1 &6836932665323929887
 GameObject:
   m_ObjectHideFlags: 0
