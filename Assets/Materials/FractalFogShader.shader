@@ -1,68 +1,89 @@
-﻿Shader "Custom/FractalFogShader"
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Unlit flat color, then fogged. As in 2014, lights do not shade Fractals.
+Shader "Custom/FractalFogShader"
 {
-	Properties
-	{
-		//_MainTex ("Base (RGB)", 2D) = "white" {}
-		_FractalColor ("Fractal color", Color) = (0.0, 0.0, 0.0, 1.0)
-  	}
-  	
-  	SubShader
-  	{
-  		Tags { "RenderType"="Opaque" }
-	    Fog {Mode  Off}
-	    LOD 200
-	    
-	    CGPROGRAM
-	    #pragma surface surf Lambert finalcolor:mycolor vertex:myvert
+    Properties
+    {
+        _FractalColor ("Fractal color", Color) = (0.0, 0.0, 0.0, 1.0)
+    }
 
-	    //sampler2D _MainTex;
-	    uniform half4 unity_FogColor;
-	    uniform half4 unity_FogStart;
-	    uniform half4 unity_FogEnd;
-	    uniform half4 unity_FogDensity;
-	    uniform fixed4 _FractalColor;
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
+        LOD 200
 
-	    struct Input
-	    {
-	    	float2 uv_MainTex;
-	    	half fog;
-	    };
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-	    void myvert (inout appdata_full v, out Input data)
-	    {
-	    	UNITY_INITIALIZE_OUTPUT(Input,data);
-	      	float pos = length(mul (UNITY_MATRIX_MV, v.vertex).xyz);
-	      	float diff = unity_FogEnd.x - unity_FogStart.x;
+        CBUFFER_START(UnityPerMaterial)
+            half4 _FractalColor;
+        CBUFFER_END
 
-			//linear
-	      	//float invDiff = 1.0f / diff;
-	        //data.fog = clamp ((unity_FogEnd.x - pos) * invDiff, 0.0, 1.0);
+        struct Attributes
+        {
+            float4 positionOS : POSITION;
+            UNITY_VERTEX_INPUT_INSTANCE_ID
+        };
+        ENDHLSL
 
-			//exp
-			float f = pos * unity_FogDensity;
-			data.fog = saturate(1 / pow(2.71828,  f));
-	    }
-	    
-	    void mycolor (Input IN, SurfaceOutput o, inout fixed4 color)
-	    {
-	    	fixed3 fogColor = unity_FogColor.rgb;
-	      	#ifdef UNITY_PASS_FORWARDADD
-	      	fogColor = 0;
-	      	#endif
-	      	color.rgb = lerp (fogColor, _FractalColor.rgb, IN.fog);
-	    }
+        Pass
+        {
+            Name "ForwardUnlit"
+            Tags { "LightMode" = "UniversalForward" }
 
-	    void surf (Input IN, inout SurfaceOutput o)
-	    {
-	    	//half4 c = tex2D (_MainTex, IN.uv_MainTex);
-	      	//o.Albedo = c.rgb;
-	      	//o.Alpha = c.a;
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
 
-			o.Albedo = _FractalColor.rgb;
-	      	o.Alpha = _FractalColor.a;
-	    }
-	    ENDCG
-	}
-	  
-	FallBack "Diffuse"
+            #include "DerivaFog.hlsl"
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                half fog : TEXCOORD0;
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                Varyings output;
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(positionWS);
+                output.fog = DerivaFog(positionWS);
+                return output;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                return half4(lerp(unity_FogColor.rgb, _FractalColor.rgb, input.fog), 1.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+
+            float4 Vert(Attributes input) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                return TransformObjectToHClip(input.positionOS.xyz);
+            }
+
+            half Frag(float4 positionCS : SV_POSITION) : SV_Target
+            {
+                return positionCS.z;
+            }
+            ENDHLSL
+        }
+    }
 }

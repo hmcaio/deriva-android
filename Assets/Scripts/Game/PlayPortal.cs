@@ -45,6 +45,7 @@ public class PlayPortal : MonoBehaviour
         pointLight.color = Color.Lerp(colorA, colorB, p / t);
 
         spotLight.color = Color.Lerp(colorA, colorB, p / t);
-        spotLight.intensity = spotMinIntensity + (p / t) * (8 - spotMinIntensity);
+        // The 2014 pipeline doubled light intensity; these numbers keep the 2014 values.
+        spotLight.intensity = 2f * (spotMinIntensity + (p / t) * (8 - spotMinIntensity));
     }
 }

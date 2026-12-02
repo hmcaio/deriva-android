@@ -7,6 +7,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One line per e
 ### Added
 
 - The 2014 game, imported into Unity 6.3: its three scenes load and play in the Editor.
+- The 2014 flat colors and periwinkle fog, in place of all-white objects.
+- Glows around Fractals, replacing the light halos that URP does not draw.
+- Fractal and Portal lights as bright as in 2014.
+- Fractals change color with the music again, and the music no longer fades as the Nave flies away.
 
 ### Removed
 

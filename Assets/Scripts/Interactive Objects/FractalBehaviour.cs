@@ -90,7 +90,8 @@ public class FractalBehaviour : MonoBehaviour, IColorListener
         {
             color.a = glow.color.a;
             glow.color = color;
-            glow.intensity = intensityBase + intensityVar * value;
+            // The 2014 pipeline doubled light intensity; the settings keep the 2014 values.
+            glow.intensity = 2f * (intensityBase + intensityVar * value);
             glow.range = rangeBase + rangeVar * value;
         }
     }
