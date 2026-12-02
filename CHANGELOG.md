@@ -17,6 +17,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One line per e
 - Tilting steers the way the phone moves, however upright it is held.
 - Drag steering takes the same share of the screen at any resolution, so it is no longer twitchy on dense screens.
 - The screen stays on while the game is open.
+- A hold cut off by leaving the app no longer keeps the Nave thrusting.
 
 ### Removed
 

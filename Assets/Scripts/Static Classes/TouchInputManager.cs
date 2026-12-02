@@ -150,6 +150,7 @@ public static class TouchInputManager// : MonoBehaviour
     static bool moved, doubleTap;
     static Touch startingTouch;
     static bool touchOnUI;
+    static bool released = true;  //Whether OnTouchUp was raised for the last touch
 
     static Touch touch;
     public static Touch CurTouch
@@ -223,9 +224,19 @@ public static class TouchInputManager// : MonoBehaviour
                 case 0:
                     touchType = TouchType.NONE;
 
+                    //A cancelled touch (app switch, system gesture) never reaches Ended
+                    if (!released)
+                    {
+                        released = true;
+                        moved = doubleTap = false;
+                        if (OnTouchUp != null)
+                            OnTouchUp(touch);
+                    }
+
                     break;
                 case 1:  //If there's a single finger touching the screen
                     touch = Input.GetTouch(0);
+                    released = touch.phase == TouchPhase.Ended;
                     switch (touch.phase)
                     {
                         case TouchPhase.Began:
