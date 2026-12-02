@@ -56,6 +56,7 @@ public class PlayerControl : MonoBehaviour
     private Vector3 autoPilotDest;
     private Vector3 input;
     private Vector2 tiltBase;  //TiltAngles when the finger lifted
+    private bool retakeTiltBase;  //Set on leaving the app: the phone is likely held differently on return
 
     private Touch t;
     private bool isTouching, prevIsTouching;
@@ -85,6 +86,12 @@ public class PlayerControl : MonoBehaviour
     {
         //if (GameMaster.Instance.player.Equals(gameObject))
         GameMaster.Instance.Player = null;
+    }
+
+    void OnApplicationPause(bool paused)
+    {
+        if (paused)
+            retakeTiltBase = true;
     }
 
     void Start()
@@ -211,7 +218,16 @@ public class PlayerControl : MonoBehaviour
             case PlayerState.SIGHTSEEING:
                 isTouching = TouchInputManager.IsTouching;
                 
-                if (!isTouching)
+                if (!isTouching && retakeTiltBase)
+                {
+                    //The sensor reads zero for the first frames after a return
+                    if (Input.acceleration != Vector3.zero)
+                    {
+                        tiltBase = TiltAngles(Input.acceleration);
+                        retakeTiltBase = false;
+                    }
+                }
+                else if (!isTouching)
                 {
                     input = TiltTurn(Input.acceleration);
                     gameObject.transform.Rotate(input * rotation * Time.deltaTime, Space.Self);
