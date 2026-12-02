@@ -12,6 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One line per e
 - Fractal and Portal lights as bright as in 2014.
 - Fractals change color with the music again, and the music no longer fades as the Nave flies away.
 - The screen fades, ambient tint, tutorial circle and screenshot menu, rebuilt on uGUI.
+- An Android build that installs and starts on a phone.
 
 ### Removed
 
