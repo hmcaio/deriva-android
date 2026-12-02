@@ -47,6 +47,8 @@ public class PlayerControl : MonoBehaviour
 
     const int INPUT_MAX_DELTA = 100;
     const int ANGLE_MAX = 2;
+    //2014 locked the game to this rate and turned the Nave by a fixed amount each frame
+    const float FPS_2014 = 45f;
 
     private float currentX, currentY;
     private Vector3 autoPilotDest;
@@ -70,8 +72,6 @@ public class PlayerControl : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         oldState = PlayerState.STRAIGHT;
-
-        Application.targetFrameRate = 45;  //For debug purposes only
     }
 
     void OnEnable()
@@ -106,6 +106,8 @@ public class PlayerControl : MonoBehaviour
 
     void Update()
     {
+        float frames2014 = Time.deltaTime * FPS_2014;  //How many 2014 frames this one lasts
+
 #if UNITY_EDITOR || UNITY_STANDALONE
 
         //For debug purposes only
@@ -121,7 +123,7 @@ public class PlayerControl : MonoBehaviour
 
                 break;
             case PlayerState.AUTO_PILOT:
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(autoPilotDest - transform.position), 1f);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(autoPilotDest - transform.position), 1f * frames2014);
 
                 if (Vector3.Distance(transform.position, autoPilotDest) < 0.5f)
                 {
@@ -155,7 +157,7 @@ public class PlayerControl : MonoBehaviour
 
                 break;
             case PlayerState.AUTO_PILOT:
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(autoPilotDest - transform.position), 0.5f);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(autoPilotDest - transform.position), 0.5f * frames2014);
 
                 if (Vector3.Distance(transform.position, autoPilotDest) < 0.5f)
                 {
@@ -186,8 +188,8 @@ public class PlayerControl : MonoBehaviour
                         touchDelta.x = Mathf.Clamp(touchDelta.x, -INPUT_MAX_DELTA, INPUT_MAX_DELTA);
                         touchDelta.y = Mathf.Clamp(touchDelta.y, -INPUT_MAX_DELTA, INPUT_MAX_DELTA);
 
-                        transform.Rotate(Vector3.up, touchDelta.x / 70, Space.Self);
-                        transform.Rotate(Vector3.right, -touchDelta.y / 70, Space.Self);
+                        transform.Rotate(Vector3.up, touchDelta.x / 70 * frames2014, Space.Self);
+                        transform.Rotate(Vector3.right, -touchDelta.y / 70 * frames2014, Space.Self);
                     }
                 }
                 else

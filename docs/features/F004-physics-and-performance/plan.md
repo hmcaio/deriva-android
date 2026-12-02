@@ -4,7 +4,7 @@ Spec: [spec.md](spec.md). Depends on F001-F003; needs F005's first build to meas
 
 ## Tasks
 
-1. Set `Application.targetFrameRate = 45` in one place (2014 set it in `GameMaster` and `PlayerControl`). On a 60 Hz screen Android renders this target at 60, so the 45 fps criterion needs a decision first.
+1. Check what else runs per frame and therefore changed with the move to 60 fps: `FractalBehaviour` adds its flocking force in `Update`. The Nave's turns are already scaled.
 2. Apply the 2014 physics settings from the spec.
 3. Check what the upgrade changed: Rigidbody damping, `ConstantForce`, the Nave's physics material, collision detection mode. `Dorito` and `FractalBig` have non-convex mesh colliders on moving bodies, which Unity 6 rejects with an error.
 4. Measure on the phone with the Profiler (development build) before changing anything. `Scene1` has about 810 mesh colliders, 845 renderers and 72 rigidbodies.
