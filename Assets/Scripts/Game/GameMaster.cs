@@ -231,6 +231,7 @@ public class GameMaster : MonoBehaviour
 
         //this.showProgress = showProgress;
         
+        SceneManager.sceneLoaded += ActivateStage;
         async = SceneManager.LoadSceneAsync(level, LoadSceneMode.Additive);
         ok = false;
         while (!async.isDone)
@@ -266,6 +267,14 @@ public class GameMaster : MonoBehaviour
         //If there is a callback method assigned, call it
         if (method != null)
             method();
+    }
+
+    // The stage must be the active scene, or what it instantiates lands in the loading scene.
+    // sceneLoaded runs before the stage's Start methods.
+    void ActivateStage(Scene scene, LoadSceneMode mode)
+    {
+        SceneManager.sceneLoaded -= ActivateStage;
+        SceneManager.SetActiveScene(scene);
     }
 
     public void SetAllowSceneActivation()
