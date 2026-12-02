@@ -38,6 +38,7 @@ public class SSMenu : MonoBehaviour
     private RectTransform area;
     private float offset;  //How far above its fully shown position the menu is, in canvas units
     private bool acceptInput;
+    private CanvasGroup group;
 
     //At rest the lower third stays visible
     private float HiddenOffset
@@ -55,6 +56,7 @@ public class SSMenu : MonoBehaviour
     {
         Instance = this;
         area = (RectTransform)transform;
+        group = gameObject.AddComponent<CanvasGroup>();
         cameraButton.onClick.AddListener(TakeScreenshot);
 
         DisableMenu();
@@ -74,6 +76,12 @@ public class SSMenu : MonoBehaviour
     {
         TouchInputManager.OnSwipe -= ShowSSMenu;
         gameObject.SetActive(false);
+    }
+
+    //Hides the menu from a capture without stopping its slide and timer
+    public void SetVisible(bool visible)
+    {
+        group.alpha = visible ? 1 : 0;
     }
 
     void SetOffset(float value)
@@ -132,7 +140,7 @@ public class SSMenu : MonoBehaviour
 
     void TakeScreenshot()
     {
-        //Capturing and saving belong to the listener (F006)
+        //Capturing and saving belong to the listener, Screenshot
         ScreenshotRequested?.Invoke();
     }
 }
