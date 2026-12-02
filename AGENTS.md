@@ -6,7 +6,7 @@ Unity 6.3 LTS Android port of Deriva (2014, Unity 4.5.5f1). Read [docs/PRD.md](d
 
 - GitHub flow: short branches off `main`, PR, squash merge. Conventional Commits with game scopes: `feat(ui)`, `fix(shader)`, `feat(android)`, `chore(unity)`, `refactor(input)`.
 - Every change to behavior adds one `CHANGELOG.md` line under `[Unreleased]`. Releases are tagged `vX.Y.Z`; the APK goes on the GitHub Release, never in git.
-- Each feature gets `docs/features/NNN-slug/spec.md` then `plan.md` before code. Decisions that are hard to reverse, surprising and a real trade-off go in `docs/adr/` (`domain-modeling` skill).
+- Each feature gets `docs/features/FNNN-slug/spec.md` then `plan.md` before code. Accepted shortfalls go in `docs/known-gaps.md`. Decisions that are hard to reverse, surprising and a real trade-off go in `docs/adr/` (`domain-modeling` skill).
 - Never commit `*.apk`, `*.aab`, keystores, `Library/`, `Temp/`, `Builds/`.
 
 ## Unity
