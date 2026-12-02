@@ -13,4 +13,4 @@ Spec: [spec.md](spec.md). Depends on F001.
 
 ## Verification
 
-Capture each scene from the same camera pose and compare with the spec table. Build to the phone and compare again, since mobile GPUs differ.
+Capture each scene from the same camera pose and compare with the spec table. The phone comparison happens with the first APK ([F005](../F005-android-input-and-lifecycle/plan.md)).
