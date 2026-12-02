@@ -13,4 +13,4 @@ Spec: [spec.md](spec.md). Depends on F001; the full control check needs F003.
 
 ## Verification
 
-On the phone, go through the controls table, rotate 180°, background and resume, press Back. Compare the look with the Editor (F002), since mobile GPUs differ.
+On the phone, go through the controls table, rotate 180°, background and resume, press Back. Compare the look with the Editor (F002), since mobile GPUs differ. Try the HUD by touch and check that no notch or rounded corner cuts it (F003).
