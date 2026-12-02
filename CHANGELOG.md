@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One line per e
 ### Added
 
 - The 2014 game, imported into Unity 6.3: its three scenes load and play in the Editor.
+- The 2014 flat colors and periwinkle fog, in place of all-white objects.
 
 ### Removed
 
