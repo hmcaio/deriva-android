@@ -19,3 +19,7 @@ The game moves as in 2014 and holds its frame rate on the author's phone.
 - Holds it on `Scene1` through a 5 minute session.
 - 2014 physics settings: fixed timestep 0.02, maximum timestep 0.333, gravity -9.81, 6 solver iterations, maximum angular speed 7 (Unity 6 defaults to 50).
 - No physics warnings in the log, such as non-convex mesh colliders on moving bodies.
+
+## Decisions
+
+- `Dorito` and `FractalBig` are kinematic and spun by `ObstacleSpin`: they need their exact concave shape, and a convex hull would close the hole. Their spin rates are derived from the 2014 torque, damping and mesh inertia; there is no 2014 recording to compare (G4).
