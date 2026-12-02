@@ -1,0 +1,18 @@
+# Betterleaks config. The hook passes it explicitly (`args` in .pre-commit-config.yaml) because
+# Betterleaks does not auto-load this file without --unsafe-auto-load-config.
+[extend]
+useDefault = true
+
+# Allowlist pattern: one entry per family of false positives, never broader than needed.
+#   targetRules  the single rule that fires, so every other rule still applies to those paths
+#   paths        explicit, anchored file regexes (dev/test placeholders), never a directory glob
+# Add an entry only after a baseline scan (`betterleaks git --redact .` and `betterleaks dir --redact .`)
+# shows a real placeholder, and name what it is in `description`.
+#
+# [[allowlists]]
+# description = "Dev/test placeholder passwords: <what they are and where they live>"
+# targetRules = ["generic-password"]
+# paths = [
+#   '''^\.env\.example$''',
+#   '''^backend/src/test/.*/TestCredentials\.java$''',
+# ]

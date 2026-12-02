@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+# Unity YAML: let UnityYAMLMerge handle conflicts (see AGENTS.md)
+*.unity merge=unityyamlmerge eol=lf
+*.prefab merge=unityyamlmerge eol=lf
+*.asset merge=unityyamlmerge eol=lf
+*.mat merge=unityyamlmerge eol=lf
+*.meta merge=unityyamlmerge eol=lf
+
+# Binary assets
+*.fbx binary
+*.mp3 binary
+*.png binary
+*.jpg binary
+*.bytes binary
