@@ -22,4 +22,5 @@ The 2014 phone build had its own icon and splash screen. They live in the Window
 ## Decisions
 
 - The 336 px tile is enough: an adaptive icon shows it at 288 px, so nothing is enlarged.
-- The splash artwork sits 92 px lower than in the 2014 file, which leaves it high: phones wider than 16:9 crop top and bottom, and the mark nearly touched the top edge. The strip uncovered at the top is mirrored background.
+- The 2014 splash file is used untouched. Its logo sits high (109 px above, 293 below), so a sprite rect shows only the top 896 of 1080 rows.
+- No Android static splash image: it ignores the sprite rect, so it showed the logo off center. The splash background color shows instead.

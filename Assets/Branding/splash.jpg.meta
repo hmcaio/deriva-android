@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: splash_0
+      name: splash_centred
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
+        y: 184
         width: 1920
-        height: 1080
+        height: 896
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 53afa0e625ead8090800000000000000
-      internalID: -8030570891474961867
+      spriteID: 54cea6c356d6e9000800000000000000
+      internalID: 44593327893048389
       vertices: []
       indices: 
       edges: []
@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      splash_centred: 44593327893048389
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
