@@ -20,3 +20,5 @@ Unity 6.3 LTS Android port of Deriva (2014, Unity 4.5.5f1). Read [docs/PRD.md](d
 ## Build and run
 
 Unity Hub, Unity 6.3 LTS with Android Build Support, phone with USB debugging, `adb devices` lists it. Build an APK from Build Profiles > Android, then `adb install -r <apk>`. Logs: `adb logcat -s Unity`.
+
+Check without a phone: `unity run . --log-file <log> -- -executeMethod ProjectCheck.Run`, then read the `[check]` lines. The Editor compiles only its own `#if` branch, so this also compiles the Android one.

@@ -18,7 +18,7 @@ The game installs on the author's phone and is controlled as the 2014 Windows Ph
 ## In scope
 
 - Android build settings: IL2CPP, ARM64, landscape (both directions), id `com.br.hmcaio`, debug keystore.
-- The controls above, and pause/resume behavior.
+- The controls above, pause/resume behavior, and keeping the screen awake.
 
 ## Out of scope
 
@@ -32,7 +32,7 @@ The game installs on the author's phone and is controlled as the 2014 Windows Ph
 - Switching apps and returning resumes the game and its music without a jump.
 - No crash in a 10 minute session (`adb logcat -s Unity`).
 
-## Open questions
+## Decisions
 
-- Keep the screen awake during play? Sightseeing has no touch, so the phone may dim. Proposed: yes.
-- Phone model and Android version, which F006 also depends on.
+- Keep the screen awake during play: Sightseeing has no touch, so the phone would dim.
+- The test device runs Android 11.

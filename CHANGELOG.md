@@ -3,3 +3,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One line per entry, user-visible effect first. Versions follow SemVer and match the Android `bundleVersion`.
 
 ## [Unreleased]
+
+### Added
+
+- The 2014 game, imported into Unity 6.3: its three scenes load and play in the Editor.
+
+### Removed
+
+- Windows Phone 8 and Facebook support.

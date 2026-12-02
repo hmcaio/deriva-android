@@ -4,7 +4,7 @@ One folder per feature: `FNNN-slug/spec.md` (what and why, acceptance criteria) 
 
 | # | Feature | Status | Spec | Plan |
 |---|---|---|---|---|
-| F001 | project-import-and-compile | spike done | [spec](F001-project-import-and-compile/spec.md) | [plan](F001-project-import-and-compile/plan.md) |
+| F001 | project-import-and-compile | done | [spec](F001-project-import-and-compile/spec.md) | [plan](F001-project-import-and-compile/plan.md) |
 | F002 | urp-rendering-and-fog-shaders | specified | [spec](F002-urp-rendering-and-fog-shaders/spec.md) | [plan](F002-urp-rendering-and-fog-shaders/plan.md) |
 | F003 | ugui-hud-and-menus | specified | [spec](F003-ugui-hud-and-menus/spec.md) | [plan](F003-ugui-hud-and-menus/plan.md) |
 | F004 | physics-and-performance | specified | [spec](F004-physics-and-performance/spec.md) | [plan](F004-physics-and-performance/plan.md) |

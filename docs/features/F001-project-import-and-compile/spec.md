@@ -7,7 +7,7 @@ The 2014 assets and scripts live inside this Unity 6.3 project and compile, so F
 ## In scope
 
 - `Unity/Assets` from `hmcaio/DerivaGitHub`, with `.meta` files so GUID references survive.
-- The 2014 tags and layers, at the same indices. Scripts address them by name and number.
+- The 2014 tags, layers (same indices) and layer collision matrix. Triggers depend on all three.
 - Compile fixes for removed APIs. Windows Phone and Facebook code paths are deleted.
 - Project identity and settings: company and product `Deriva`, id `com.br.hmcaio`, old Input Manager, landscape.
 - Removal of URP template leftovers.

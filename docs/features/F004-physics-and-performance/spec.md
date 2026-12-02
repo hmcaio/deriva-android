@@ -17,5 +17,5 @@ The game moves as in 2014 and holds its frame rate on the author's phone.
 
 - Locked at 45 fps, as in 2014 (steering is applied per frame, so the rate affects the feel).
 - Holds it on `Scene1` through a 5 minute session.
-- 2014 physics settings: fixed timestep 0.02, maximum timestep 0.333, gravity -9.81, 6 solver iterations.
+- 2014 physics settings: fixed timestep 0.02, maximum timestep 0.333, gravity -9.81, 6 solver iterations, maximum angular speed 7 (Unity 6 defaults to 50).
 - No physics warnings in the log, such as non-convex mesh colliders on moving bodies.
