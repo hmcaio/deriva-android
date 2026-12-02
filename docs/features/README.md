@@ -10,3 +10,4 @@ One folder per feature: `FNNN-slug/spec.md` (what and why, acceptance criteria) 
 | F004 | physics-and-performance | done | [spec](F004-physics-and-performance/spec.md) | [plan](F004-physics-and-performance/plan.md) |
 | F005 | android-input-and-lifecycle | done | [spec](F005-android-input-and-lifecycle/spec.md) | [plan](F005-android-input-and-lifecycle/plan.md) |
 | F006 | screenshot-to-gallery | done | [spec](F006-screenshot-to-gallery/spec.md) | [plan](F006-screenshot-to-gallery/plan.md) |
+| F007 | app-icon-and-splash | in progress | [spec](F007-app-icon-and-splash/spec.md) | [plan](F007-app-icon-and-splash/plan.md) |

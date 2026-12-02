@@ -9,6 +9,7 @@ Bring Deriva, a 2014 contemplative, audio-reactive 3D flight game (design thesis
 In:
 - The existing gameplay on Android: touch steering, accelerometer recentering, three scenes (menu, level, loading), four music tracks.
 - Screenshot menu that saves to the phone gallery.
+- The 2014 app icon and splash screen.
 - Unity 6.3 LTS, URP ([ADR 0001](adr/0001-unity-6-3-lts.md), [0002](adr/0002-urp-render-pipeline.md)).
 
 Out:

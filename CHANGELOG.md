@@ -23,6 +23,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One line per e
 - The big triangles and big Fractals are solid again and turn slowly, instead of letting the Nave through while spinning wildly.
 - Fractals flock with their 2014 strength at any frame rate.
 - The camera button saves a screenshot to `Pictures/Deriva` in the phone gallery.
+- The 2014 app icon and splash screen, in place of Unity's.
 
 ### Removed
 
