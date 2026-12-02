@@ -11,3 +11,4 @@ What the port knowingly leaves broken or different from 2014. Add an entry when 
 | G5 | Prefabs `Eletrosfera_old`, `track2` and `track_complete` have missing references | Stale in 2014; nothing uses them | Leave them |
 | G6 | Quitting logs null reference errors from `AudioManager.Instance` | 2014 code reads the singleton while it is being destroyed | Leave until it causes harm |
 | G7 | The screenshot button is the camera icon alone | 2014 drew it with the default `OnGUI` button box behind | Keep the icon alone (2026-12-02) |
+| G8 | The log warns of triangles over 500 units in the `limits` mesh | Unity checks the raw mesh. `_Limits` scales it by 0.18, leaving edges of at most 498 units | Leave the model as it is (2026-12-02) |

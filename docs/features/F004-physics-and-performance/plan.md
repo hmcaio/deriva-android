@@ -13,3 +13,17 @@ Spec: [spec.md](spec.md). Depends on F001-F003; needs F005's first build to meas
 ## Verification
 
 Profiler capture on `Scene1` with frame times recorded here; a full flight from start to Portal without passing through walls.
+
+## Results
+
+Development build on Android 11, 2026-12-02, 15 minutes on `Scene1`, from `ProfilerRecorder` and `FrameTimingManager` in 2 s windows:
+
+| Measure | Median | 95th percentile | Highest |
+|---|---|---|---|
+| CPU main thread, ms | 9.3 | 9.9 | 10.3 |
+| GPU, ms | 6.3 | 8.8 | 12.3 |
+| Physics, ms | 2.2 | 2.8 | 3.1 |
+| Draw calls | 65 | 120 | 188 |
+| Memory, MB | 184 | 184 | 184 |
+
+59.8 fps median; 13 of 54,477 frames took over 20 ms, none over 34 ms. Nothing to optimize, so task 5 changes nothing.
