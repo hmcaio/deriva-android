@@ -1,3 +1,5 @@
+![Deriva](docs/images/banner.jpg)
+
 # deriva-android
 
 Deriva is an experimental, contemplative mobile game: you fly a ship through a surreal world that changes color with the music. It started as a 2014 design thesis (FAAC-UNESP) by Jéssica Garcia and Caio Hideki, built in Unity 4.5.5f1 for Windows Phone 8. This repo migrates it to Unity 6.3 LTS and ports it to Android, for fun.
