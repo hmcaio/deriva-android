@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). One line per e
 - An Android build that installs and starts on a phone.
 - Runs at 60 fps, with the Nave turning as fast as at the 2014 rate of 45.
 - Tilting steers the way the phone moves, however upright it is held.
+- Drag steering takes the same share of the screen at any resolution, so it is no longer twitchy on dense screens.
 
 ### Removed
 

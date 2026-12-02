@@ -10,7 +10,7 @@ The game installs on the author's phone and is controlled as the 2014 Windows Ph
 |---|---|
 | Hold the Tutorial circle (start scene) | Nave thrusts |
 | Hold anywhere (Stage) | Nave thrusts |
-| Drag | Steers, relative to where the finger landed |
+| Drag | Steers, relative to where the finger landed. Full turn speed at 100/480 of the screen height |
 | Lift the finger in free flight | Sightseeing: no thrust, tilt steers relative to the tilt at lift-off. Top edge away: nose down. A side down: turns to that side |
 | Swipe down from the top quarter | Screenshot menu |
 | Back | Quits |
