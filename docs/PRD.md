@@ -9,6 +9,7 @@ Bring Deriva, a 2014 contemplative, audio-reactive 3D flight game (design thesis
 In:
 - The existing gameplay on Android: touch steering, accelerometer recentering, three scenes (menu, level, loading), four music tracks.
 - Screenshot menu that saves to the phone gallery.
+- The 2014 app icon and splash screen.
 - Unity 6.3 LTS, URP ([ADR 0001](adr/0001-unity-6-3-lts.md), [0002](adr/0002-urp-render-pipeline.md)).
 
 Out:
@@ -26,7 +27,7 @@ Out:
 
 ## Constraints
 
-- Music and models are by Jéssica Garcia ([ADR 0005](adr/0005-license.md)). Images and other assets are assumed to be by the two authors; confirm before the repo goes public.
+- Music, models and the logo (icon and splash) are by Jéssica Garcia ([ADR 0005](adr/0005-license.md)). Other images and assets are assumed to be by the two authors; confirm before the repo goes public.
 - Source of truth for the original behavior is the 2014 repo, `hmcaio/DerivaGitHub`.
 
 ## Plan
