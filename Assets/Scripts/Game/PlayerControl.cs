@@ -46,6 +46,8 @@ public class PlayerControl : MonoBehaviour
     public event AutoPilotEvent OnAutoPilotOff;
 
     const int INPUT_MAX_DELTA = 100;
+    //Drag is measured as on a 480 pixel tall screen, so it takes the same share of any screen
+    const float DRAG_REFERENCE_HEIGHT = 480f;
     const int ANGLE_MAX = 2;
     //2014 locked the game to this rate and turned the Nave by a fixed amount each frame
     const float FPS_2014 = 45f;
@@ -54,6 +56,7 @@ public class PlayerControl : MonoBehaviour
     private Vector3 autoPilotDest;
     private Vector3 input;
     private Vector2 tiltBase;  //TiltAngles when the finger lifted
+    private bool retakeTiltBase;  //Set on leaving the app: the phone is likely held differently on return
 
     private Touch t;
     private bool isTouching, prevIsTouching;
@@ -83,6 +86,12 @@ public class PlayerControl : MonoBehaviour
     {
         //if (GameMaster.Instance.player.Equals(gameObject))
         GameMaster.Instance.Player = null;
+    }
+
+    void OnApplicationPause(bool paused)
+    {
+        if (paused)
+            retakeTiltBase = true;
     }
 
     void Start()
@@ -184,7 +193,7 @@ public class PlayerControl : MonoBehaviour
                     else
                     {
                         //Calculate movement
-                        touchDelta = TouchInputManager.CurTouch.position - startPos;  //Delta in screen units (pixels (?))
+                        touchDelta = (TouchInputManager.CurTouch.position - startPos) * (DRAG_REFERENCE_HEIGHT / Screen.height);
                         touchDelta.x = Mathf.Clamp(touchDelta.x, -INPUT_MAX_DELTA, INPUT_MAX_DELTA);
                         touchDelta.y = Mathf.Clamp(touchDelta.y, -INPUT_MAX_DELTA, INPUT_MAX_DELTA);
 
@@ -209,7 +218,16 @@ public class PlayerControl : MonoBehaviour
             case PlayerState.SIGHTSEEING:
                 isTouching = TouchInputManager.IsTouching;
                 
-                if (!isTouching)
+                if (!isTouching && retakeTiltBase)
+                {
+                    //The sensor reads zero for the first frames after a return
+                    if (Input.acceleration != Vector3.zero)
+                    {
+                        tiltBase = TiltAngles(Input.acceleration);
+                        retakeTiltBase = false;
+                    }
+                }
+                else if (!isTouching)
                 {
                     input = TiltTurn(Input.acceleration);
                     gameObject.transform.Rotate(input * rotation * Time.deltaTime, Space.Self);
