@@ -3,7 +3,28 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 2
-  tags: []
+  tags:
+  - PLAYER
+  - FRACTAL
+  - FRACTAL1
+  - FRACTAL2
+  - FRACTAL_FREE
+  - FRACTAL_FREE1
+  - FRACTAL_FREE2
+  - PORTAL
+  - BOOST
+  - ACTIVATOR
+  - PORTAL_TRIGGER
+  - STAGE_END_TRIGGER
+  - TRIGGERS_HOLDER
+  - SPHERE_TRIGGER
+  - TRACK
+  - TRACK2
+  - AREA
+  - ACTIVATOR2
+  - START_GAME
+  - Fractal
+  - LoadingRings
   layers:
   - Default
   - TransparentFX
@@ -13,21 +34,21 @@ TagManager:
   - UI
   - 
   - 
+  - AreaTrigger
+  - CameraTrigger
+  - Scenery
+  - 
+  - Trigger
+  - Player
   - 
   - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Game
+  - LegacyUI
+  - Fractal
+  - Limits
+  - Boost
+  - BoostFragment
+  - FlockTrigger
   - 
   - 
   - 
