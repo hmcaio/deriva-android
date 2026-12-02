@@ -4,7 +4,7 @@ Deriva is an experimental, contemplative mobile game: you fly a ship through a s
 
 Original project: [hmcaio/DerivaGitHub](https://github.com/hmcaio/DerivaGitHub).
 
-**Status:** the 2014 assets are imported and compile; it does not look right or run on a phone yet. See [docs/PRD.md](docs/PRD.md) and [docs/features/](docs/features/README.md).
+**Status:** playable on Android, screenshots included (saving to the gallery needs Android 10). What still differs from 2014 is in [known gaps](docs/known-gaps.md).
 
 ## Build and run
 
