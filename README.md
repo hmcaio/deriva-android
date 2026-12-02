@@ -9,6 +9,7 @@ Original project: [hmcaio/DerivaGitHub](https://github.com/hmcaio/DerivaGitHub).
 ![The Nave at the start, with the tutorial circle in the corner](docs/images/start.png)
 ![The Nave flying between tall faceted pillars](docs/images/pillars.png)
 ![The Nave passing a floating staircase and large rings](docs/images/stairs.png)
+![The Nave among floating rocks and curled horns in the fog](docs/images/rocks.png)
 
 **Status:** playable on Android, screenshots included (saving to the gallery needs Android 10). What still differs from 2014 is in [known gaps](docs/known-gaps.md).
 
