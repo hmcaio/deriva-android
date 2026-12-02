@@ -23,6 +23,7 @@
 
 using UnityEngine;
 using System.Collections;
+using UnityEngine.EventSystems;
 
 public enum TouchType { NONE, TAP, DOUBLE_TAP, SWIPE, HOLD, DRAG };
 public enum Swipe { NONE, RIGHT, LEFT, UP, DOWN, UP_RIGHT, UP_LEFT, DOWN_RIGHT, DOWN_LEFT };
@@ -54,14 +55,38 @@ public static class TouchInputManager// : MonoBehaviour
     static float minDeltaDistance = 0.5f;  //Minimum distance of the touch for the movement to be considered a swipe
     static Vector3 touchStartPos;
     static float touchStartTime;  //Time in seconds
+    static bool mouseOnUI;
 
 
     public static IEnumerator Update()
     {
         while (true)
         {
+            MouseAsTouch();
             yield return 0;
         }
+    }
+
+    // Raises the touch events from the left mouse button. Steering stays on the keyboard here.
+    static void MouseAsTouch()
+    {
+        if (Input.GetMouseButtonDown(0))
+            mouseOnUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
+        Swipe swipe = SwipeDetect();  //Also records where the press started
+        if (mouseOnUI)
+            return;
+
+        Touch touch = new Touch { position = Input.mousePosition };
+        if (Input.GetMouseButtonUp(0))
+        {
+            if (swipe != Swipe.NONE && OnSwipe != null)
+                OnSwipe(new Touch { position = touchStartPos }, touch, swipe);
+            if (OnTouchUp != null)
+                OnTouchUp(touch);
+        }
+        else if (Input.GetMouseButton(0) && OnHold != null)
+            OnHold(touch);
     }
 
     /// <summary>
@@ -124,6 +149,7 @@ public static class TouchInputManager// : MonoBehaviour
     static Vector2 startPos, delta;
     static bool moved, doubleTap;
     static Touch startingTouch;
+    static bool touchOnUI;
 
     static Touch touch;
     public static Touch CurTouch
@@ -171,6 +197,21 @@ public static class TouchInputManager// : MonoBehaviour
 
             prevTouch = touch;
             prevTouchType = touchType;
+
+            // A touch that starts on a button belongs to the button, not to the Nave.
+            if (Input.touchCount == 0)
+                touchOnUI = false;
+            else if (Input.GetTouch(0).phase == TouchPhase.Began)
+                touchOnUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId);
+
+            if (touchOnUI)
+            {
+                isTouching = false;
+                touchType = TouchType.NONE;
+                yield return 0;
+                continue;
+            }
+
             isTouching = Input.touchCount > 0;
 
             switch (Input.touchCount)
