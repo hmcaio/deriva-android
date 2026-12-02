@@ -30,14 +30,21 @@ public class StartPlayerControl : MonoBehaviour
 
     public Vector3 force = new Vector3(0, 0, 10);
 
+    private Rigidbody body;
+
     #endregion
 
+
+    void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+    }
 
     void FixedUpdate()
     {
 #if UNITY_EDITOR || UNITY_STANDALONE
-        gameObject.rigidbody.AddRelativeForce(force * Input.GetAxis("Vertical"), ForceMode.Acceleration);
-#elif UNITY_WP8 || UNITY_ANDROID
+        body.AddRelativeForce(force * Input.GetAxis("Vertical"), ForceMode.Acceleration);
+#elif UNITY_ANDROID
         if (TouchTut.Instance.IsTouching)
             FixedMoveForward();
 #endif
@@ -45,7 +52,7 @@ public class StartPlayerControl : MonoBehaviour
 
     public void FixedMoveForward()
     {
-        gameObject.rigidbody.AddRelativeForce(force, ForceMode.Acceleration);
+        body.AddRelativeForce(force, ForceMode.Acceleration);
     }
 
     void OnTriggerEnter(Collider other)

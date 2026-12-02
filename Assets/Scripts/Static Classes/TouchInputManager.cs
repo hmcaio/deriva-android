@@ -113,7 +113,7 @@ public static class TouchInputManager// : MonoBehaviour
     //    //Input.
     //}
 
-#elif UNITY_WP8 || UNITY_ANDROID
+#elif UNITY_ANDROID
 
     #region FIELDS AND PROERTIES
 

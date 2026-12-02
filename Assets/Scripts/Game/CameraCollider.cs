@@ -38,9 +38,15 @@ public class CameraCollider : MonoBehaviour
     const int closedAngle = 50;
     const int openAngle = 70;
     int count = 0;
+    private Camera cam;
 
     #endregion
 
+
+    void Awake()
+    {
+        cam = theCam.GetComponent<Camera>();
+    }
 
     void Start()
     {
@@ -125,7 +131,7 @@ public class CameraCollider : MonoBehaviour
 
     public void SetSmallFOV()
     {
-        theCam.camera.fieldOfView = closedAngle;
+        cam.fieldOfView = closedAngle;
     }
 
     public void StartWidenFOV(CallBackMethod callback = null)
@@ -136,13 +142,13 @@ public class CameraCollider : MonoBehaviour
     IEnumerator WidenFOV(CallBackMethod callback = null)
     {
         float start = Time.time;
-        while (theCam.camera.fieldOfView < openAngle - 0.25f)
+        while (cam.fieldOfView < openAngle - 0.25f)
         {
-            //theCam.camera.fieldOfView = Mathf.LerpAngle(theCam.camera.fieldOfView, 60f, 0.75f * Time.deltaTime);
-            theCam.camera.fieldOfView = closedAngle + (1f - Mathf.Pow(((Time.time - start) / 3f) - 1, 2)) * (openAngle - closedAngle);  //1 - (x - 1)^2
+            //cam.fieldOfView = Mathf.LerpAngle(cam.fieldOfView, 60f, 0.75f * Time.deltaTime);
+            cam.fieldOfView = closedAngle + (1f - Mathf.Pow(((Time.time - start) / 3f) - 1, 2)) * (openAngle - closedAngle);  //1 - (x - 1)^2
             yield return 0;
         }
-        theCam.camera.fieldOfView = openAngle;
+        cam.fieldOfView = openAngle;
 
         if (callback != null)
             callback();

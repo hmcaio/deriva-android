@@ -37,6 +37,9 @@ public class FractalBehaviour : MonoBehaviour, IColorListener
         }
     }
     private Vector3 dest;
+    private Rigidbody body;
+    private Renderer rend;
+    private Light glow;
     public Vector3 DestPos
     {
         set { dest = value; }
@@ -47,6 +50,13 @@ public class FractalBehaviour : MonoBehaviour, IColorListener
         rangeBase = 20f,
         rangeVar = 100f;
 
+
+    void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+        rend = GetComponent<Renderer>();
+        glow = GetComponent<Light>();
+    }
 
     void Start()
     {
@@ -70,18 +80,18 @@ public class FractalBehaviour : MonoBehaviour, IColorListener
             return;
 
         //Move towards the destination
-        rigidbody.AddForce((dest - transform.position).normalized * 0.2f, ForceMode.Force);
+        body.AddForce((dest - transform.position).normalized * 0.2f, ForceMode.Force);
     }
 
     public void OnColorUpdatedHandler(Color color, float value)
     {
-        gameObject.renderer.material.SetColor("_FractalColor", color);
-        if (gameObject.light != null)
+        rend.material.SetColor("_FractalColor", color);
+        if (glow != null)
         {
-            color.a = light.color.a;
-            light.color = color;
-            light.intensity = intensityBase + intensityVar * value;
-            light.range = rangeBase + rangeVar * value;
+            color.a = glow.color.a;
+            glow.color = color;
+            glow.intensity = intensityBase + intensityVar * value;
+            glow.range = rangeBase + rangeVar * value;
         }
     }
 

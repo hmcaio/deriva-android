@@ -46,12 +46,12 @@ public class BoostBehaviour : MonoBehaviour
 
     void Explode()
     {
-        audio.Play();  //Play the boost sound effect
+        GetComponent<AudioSource>().Play();  //Play the boost sound effect
 
         foreach (Transform frag in fragments)
         {
             //Add an explosion force with some little random values to each fragment
-            frag.rigidbody.AddExplosionForce(
+            frag.GetComponent<Rigidbody>().AddExplosionForce(
                 power * (1.5f + Random.Range(-0.25f, 0.25f)),
                 transform.position - new Vector3(0, Random.Range(-0.1f, 0.1f), Random.Range(0f, 0.25f)),
                 1f,

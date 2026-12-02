@@ -39,6 +39,6 @@ public class FractalBigBehaviour : MonoBehaviour, IColorListener
 
     public void OnColorUpdatedHandler(Color color, float value)
     {
-        gameObject.renderer.material.SetColor("_FractalColor", color);
+        GetComponent<Renderer>().material.SetColor("_FractalColor", color);
     }
 }

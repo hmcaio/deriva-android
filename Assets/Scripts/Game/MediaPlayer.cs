@@ -33,8 +33,9 @@ public class MediaPlayer : MonoBehaviour
     void Awake()
     {
         int num = Random.Range(0, tracks.Length);
-        gameObject.audio.clip = tracks[num];
-        trackTitle = num + ": [" + gameObject.audio.clip.name + "]";
-        gameObject.audio.Play();
+        AudioSource source = GetComponent<AudioSource>();
+        source.clip = tracks[num];
+        trackTitle = num + ": [" + source.clip.name + "]";
+        source.Play();
     }
 }

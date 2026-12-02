@@ -39,7 +39,7 @@ public class TouchTut : MonoBehaviour
             //If instance hasn't been set yet, grab it from the scene
             //This will only happen the first time this reference is used
             if (instance == null)
-                instance = GameObject.FindObjectOfType<TouchTut>();
+                instance = GameObject.FindAnyObjectByType<TouchTut>();
 
             //Tells Unity not to destroy this object when loading a new scene
             DontDestroyOnLoad(instance.gameObject);
@@ -68,7 +68,7 @@ public class TouchTut : MonoBehaviour
         width = Screen.width / 5;
         centerY = 5 + (width / 2);
         centerX = Screen.width - centerY;
-        guiTexture.pixelInset = new Rect(centerX - width / 2, centerY - width / 2, width, width);
+        circleRect = new Rect(centerX - width / 2, centerY - width / 2, width, width);
     }
 
     #endregion
@@ -97,15 +97,18 @@ public class TouchTut : MonoBehaviour
         get { return isTouching; }
     }
     private GameObject trail;
+    // TODO(F003): draw the circle with uGUI. Its area and color are still tracked so touching it works.
+    private Color circleColor;
+    private Rect circleRect;
 
     #endregion
 
 
     void Start()
     {
-        guiTexture.color = Color.clear;
+        circleColor = Color.clear;
         width = Screen.width / 10;
-        guiTexture.pixelInset = new Rect(centerX - width / 2, centerY - width / 2, width, width);
+        circleRect = new Rect(centerX - width / 2, centerY - width / 2, width, width);
         destWidth = width;
     }
 
@@ -152,13 +155,13 @@ public class TouchTut : MonoBehaviour
         isFading = true;
         destColor = originalColor;
         destColor.a = 0.25f;
-        while (Mathf.Abs(guiTexture.color.a - destColor.a) > 0.01f)  //The fade effect
+        while (Mathf.Abs(circleColor.a - destColor.a) > 0.01f)  //The fade effect
         {
-            guiTexture.color = Color.Lerp(guiTexture.color, destColor, smoothing * Time.deltaTime);
+            circleColor = Color.Lerp(circleColor, destColor, smoothing * Time.deltaTime);
             yield return 0;
         }
-        //destColor = guiTexture.color;
-        guiTexture.color = destColor;
+        //destColor = circleColor;
+        circleColor = destColor;
         destColor = originalColor;
         destWidth = Screen.width / 5;
         isFading = false;
@@ -182,12 +185,12 @@ public class TouchTut : MonoBehaviour
     {
         //Make a pulsing animation to catch the player's attention and induce him/her to touch the tutorial
         width = (int)Mathf.Lerp(Screen.width / 10, Screen.width / 6, Mathf.PingPong(Time.time, 1f) / 1f);
-        guiTexture.pixelInset = new Rect(centerX - width / 2, centerY - width / 2, width, width);
+        circleRect = new Rect(centerX - width / 2, centerY - width / 2, width, width);
     }
 
     void WaitForFirstTouch(Touch touch)
     {
-        if (guiTexture.HitTest(touch.position))  //Check if the touch was inside the tutorial
+        if (circleRect.Contains(touch.position))  //Check if the touch was inside the tutorial
         {
             visBehaviour = Smooth;  //Change to smoothly expand and shrink with touch behaviour
 
@@ -203,17 +206,17 @@ public class TouchTut : MonoBehaviour
 
     void Smooth()
     {
-        if (Mathf.Abs(guiTexture.color.a - destColor.a) > 0.01f)
+        if (Mathf.Abs(circleColor.a - destColor.a) > 0.01f)
         {
-            guiTexture.color = Color.Lerp(guiTexture.color, destColor, 4f * smoothing * Time.deltaTime);
+            circleColor = Color.Lerp(circleColor, destColor, 4f * smoothing * Time.deltaTime);
             width = (int)Mathf.Lerp(width, destWidth, 4f * smoothing * Time.deltaTime);
-            guiTexture.pixelInset = new Rect(centerX - width / 2, centerY - width / 2, width, width);
+            circleRect = new Rect(centerX - width / 2, centerY - width / 2, width, width);
         }
     }
 
     void OnTouchingHandler(Touch touch)
     {
-        if (guiTexture.HitTest(touch.position))  //Touching inside the tutorial
+        if (circleRect.Contains(touch.position))  //Touching inside the tutorial
         {
             isTouching = true;
             destColor = originalColor;
@@ -293,12 +296,12 @@ public class TouchTut : MonoBehaviour
     {
         isFading = true;
         destColor = Color.clear;
-        while (Mathf.Abs(guiTexture.color.a - destColor.a) > 0.01f)  //The fade effect
+        while (Mathf.Abs(circleColor.a - destColor.a) > 0.01f)  //The fade effect
         {
-            guiTexture.color = Color.Lerp(guiTexture.color, destColor, smoothing * Time.deltaTime);
+            circleColor = Color.Lerp(circleColor, destColor, smoothing * Time.deltaTime);
             yield return 0;
         }
-        guiTexture.color = destColor;
+        circleColor = destColor;
         isFading = false;
 
         if (callback != null)

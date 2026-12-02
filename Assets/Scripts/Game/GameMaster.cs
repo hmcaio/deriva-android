@@ -23,6 +23,7 @@
 
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public delegate void CallBackMethod();
 
@@ -34,7 +35,6 @@ public class GameMaster : MonoBehaviour
 {
     #region VARIABLES AND FIELDS
 
-    public GUIText debugText;
     private GameObject player;
     public GameObject Player
     {
@@ -59,12 +59,10 @@ public class GameMaster : MonoBehaviour
     }
     public Texture2D empty, full;
     public GameObject prefabTutorial;
-    public GUITexture ambient;
     public delegate void ProgressUpdatedEvent(int p);
     public ProgressUpdatedEvent OnProgressUpdated;
     public delegate void SceneLoadedEvent();
     public SceneLoadedEvent OnSceneLoaded;
-    public GUITexture screenFader;
 
     private CameraCollider cameraScript;
     public enum GameState { NONE, MAIN_MENU, STAGE_SELECTION, SPLASH_SCREEN, PLAYING };
@@ -80,7 +78,8 @@ public class GameMaster : MonoBehaviour
         get { return isFirstTime; }
     }
     private bool ok;
-    private Color bgColor = new Color(130f/256f, 130f/256f, 216f/256f);
+    // TODO(F003): draw the fader and the ambient overlay with uGUI. The fade is still computed so load timing holds.
+    private Color faderColor = new Color(130f/256f, 130f/256f, 216f/256f, 1f);
 
 
     #endregion
@@ -99,7 +98,7 @@ public class GameMaster : MonoBehaviour
             //If instance hasn't been set yet, grab it from the scene
             //This will only happen the first time this reference is used
             if (instance == null)
-                instance = GameObject.FindObjectOfType<GameMaster>();
+                instance = GameObject.FindAnyObjectByType<GameMaster>();
 
             //Tells Unity not to destroy this object when loading a new scene
             DontDestroyOnLoad(instance.gameObject);
@@ -125,13 +124,6 @@ public class GameMaster : MonoBehaviour
             if (this != instance)
                 Destroy(this.gameObject);
         }
-
-        //Adapting to different screen sizes
-        GUITexture[] guiTxts = gameObject.GetComponentsInChildren<GUITexture>();
-        foreach (GUITexture txt in guiTxts)
-        {
-            txt.pixelInset = new Rect(0, 0, Screen.width, Screen.height);
-        }
     }
 
     #endregion
@@ -139,9 +131,6 @@ public class GameMaster : MonoBehaviour
 
     void Start()
     {
-        //Always initialize the fade screen texture enabled
-        screenFader.enabled = true;
-
         //Start playing audio through the manager
         AudioManager.Instance.PlayAudio(AudioManager.AudioTracks.MENU, true, 0f, 4f, 1f);
 
@@ -158,9 +147,6 @@ public class GameMaster : MonoBehaviour
         TouchTut.Instance.Show();
 
         gameState = GameState.MAIN_MENU;
-
-        //Tell the application the Unity side is ready
-        StaticInterop.UnityLoaded();
     }
 
     void OnDisable()
@@ -234,7 +220,7 @@ public class GameMaster : MonoBehaviour
             yield return 0;
 
         //Load the loading screen
-        Application.LoadLevel(Constants.LEVEL_LOADING);
+        SceneManager.LoadScene(Constants.LEVEL_LOADING);
 
         //Fade screen to clear
         StartCoroutine(ScreenFadeToClear(Constants.FADE_FAST));
@@ -245,7 +231,7 @@ public class GameMaster : MonoBehaviour
 
         //this.showProgress = showProgress;
         
-        async = Application.LoadLevelAdditiveAsync(level);
+        async = SceneManager.LoadSceneAsync(level, LoadSceneMode.Additive);
         ok = false;
         while (!async.isDone)
         {
@@ -339,8 +325,6 @@ public class GameMaster : MonoBehaviour
 
     public void ExitGame()
     {
-        StaticInterop.FireVibrate(200);
-        StaticInterop.FireExit();
         Application.Quit();
     }
 
@@ -357,13 +341,12 @@ public class GameMaster : MonoBehaviour
 
         float start = Time.time;  //Save the starting time
         isFading = true;  //Change the flag
-        while (screenFader.color.a > 0.001f)  //The fade effect
+        while (faderColor.a > 0.001f)  //The fade effect
         {
-            screenFader.color = new Color(bgColor.r, bgColor.g, bgColor.b, 1f - (Mathf.Pow((Time.time - start) / fadeSpeed, 2)));
+            faderColor.a = Mathf.Clamp01(1f - Mathf.Pow((Time.time - start) / fadeSpeed, 2));
             yield return 0;
         }
-        screenFader.color = Color.clear;
-        screenFader.enabled = false;  //Deactivates the component
+        faderColor.a = 0f;
         isFading = false;  //Change the flag
 
         if (method != null)
@@ -383,10 +366,9 @@ public class GameMaster : MonoBehaviour
 
         float start = Time.time;  //Save the starting time
         isFading = true;  //Change the flag
-        screenFader.enabled = true;  //Activates the component
-        while (screenFader.color.a < 0.999f)  //The fade effect
+        while (faderColor.a < 0.999f)  //The fade effect
         {
-            screenFader.color = new Color(bgColor.r, bgColor.g, bgColor.b, (Mathf.Pow((Time.time - start) / fadeSpeed, 2)));
+            faderColor.a = Mathf.Clamp01(Mathf.Pow((Time.time - start) / fadeSpeed, 2));
             yield return 0;
         }
         isFading = false;  //Change the flag

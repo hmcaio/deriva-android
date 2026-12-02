@@ -43,7 +43,7 @@ public class FractalMan : MonoBehaviour
             //If instance hasn't been set yet, grab it from the scene
             //This will only happen the first time this reference is used
             if (instance == null)
-                instance = GameObject.FindObjectOfType<FractalMan>();
+                instance = GameObject.FindAnyObjectByType<FractalMan>();
 
             return instance;
         }
@@ -121,12 +121,12 @@ public class FractalMan : MonoBehaviour
         obj.transform.rotation = origin.rotation;
 
         //Add impulse
-        obj.rigidbody.AddRelativeForce(
+        obj.GetComponent<Rigidbody>().AddRelativeForce(
             new Vector3(Random.Range(-movImpulse, movImpulse), Random.Range(-movImpulse, movImpulse), Random.Range(2 * movImpulse, 4 * movImpulse)),
             ForceMode.Impulse);
 
         //Add rotation
-        obj.rigidbody.AddRelativeTorque(
+        obj.GetComponent<Rigidbody>().AddRelativeTorque(
             new Vector3(Random.Range(-rotImpulse, rotImpulse), Random.Range(-rotImpulse, rotImpulse), Random.Range(-rotImpulse, rotImpulse)),
             ForceMode.Impulse);
     }
@@ -137,7 +137,7 @@ public class FractalMan : MonoBehaviour
     /// <param name="obj"></param>
     public void Respawn(GameObject obj)
     {
-        obj.rigidbody.velocity = Vector3.zero;
+        obj.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
 
         Spawn(obj);
 

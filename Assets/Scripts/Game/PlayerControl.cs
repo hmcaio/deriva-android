@@ -58,6 +58,7 @@ public class PlayerControl : MonoBehaviour
     private TouchType curTouch, prevTouch;
     private Vector2 touchDelta, startPos;
     private List<AreaTrigger> triggers;
+    private Rigidbody body;
 
     private delegate void Behaviour();
     private Behaviour behaviour;
@@ -67,6 +68,7 @@ public class PlayerControl : MonoBehaviour
 
     void Awake()
     {
+        body = GetComponent<Rigidbody>();
         oldState = PlayerState.STRAIGHT;
 
         Application.targetFrameRate = 45;  //For debug purposes only
@@ -144,7 +146,7 @@ public class PlayerControl : MonoBehaviour
                 break;
         }
 
-#elif UNITY_WP8 || UNITY_ANDROID
+#elif UNITY_ANDROID
 
         switch (state)
         {
@@ -251,24 +253,24 @@ public class PlayerControl : MonoBehaviour
 
                 break;
             case PlayerState.AUTO_PILOT:
-                gameObject.rigidbody.AddRelativeForce(force, ForceMode.Acceleration);
+                body.AddRelativeForce(force, ForceMode.Acceleration);
 
                 break;
             case PlayerState.STRAIGHT:
-                gameObject.rigidbody.AddRelativeForce(force * Input.GetAxis("Vertical"), ForceMode.Acceleration);
+                body.AddRelativeForce(force * Input.GetAxis("Vertical"), ForceMode.Acceleration);
 
                 break;
             case PlayerState.FREE:
-                gameObject.rigidbody.AddRelativeForce(force * Input.GetAxis("Vertical"), ForceMode.Acceleration);
+                body.AddRelativeForce(force * Input.GetAxis("Vertical"), ForceMode.Acceleration);
 
                 break;
             case PlayerState.BOOST:
-                gameObject.rigidbody.AddRelativeForce(force * 25, ForceMode.Acceleration);
+                body.AddRelativeForce(force * 25, ForceMode.Acceleration);
 
                 break;
         }
 
-#elif UNITY_WP8 || UNITY_ANDROID
+#elif UNITY_ANDROID
 
         switch (state)
         {
@@ -277,7 +279,7 @@ public class PlayerControl : MonoBehaviour
 
                 break;
             case PlayerState.AUTO_PILOT:
-                gameObject.rigidbody.AddRelativeForce(force, ForceMode.Acceleration);
+                body.AddRelativeForce(force, ForceMode.Acceleration);
 
                 break;
             case PlayerState.STRAIGHT:
@@ -291,7 +293,7 @@ public class PlayerControl : MonoBehaviour
 
                 break;
             case PlayerState.BOOST:
-                gameObject.rigidbody.AddRelativeForce(force * 20, ForceMode.Acceleration);
+                body.AddRelativeForce(force * 20, ForceMode.Acceleration);
 
                 break;
             case PlayerState.SIGHTSEEING:
@@ -305,36 +307,8 @@ public class PlayerControl : MonoBehaviour
 
     public void FixedMoveForward()
     {
-        gameObject.rigidbody.AddRelativeForce(force, ForceMode.Acceleration);
+        body.AddRelativeForce(force, ForceMode.Acceleration);
     }
-
-//    public void MoveFree(bool isTouching)
-//    {
-//#if UNITY_EDITOR
-
-//#elif UNITY_WP8 || UNITY_ANDROID
-//        if (isTouching)
-//        {
-//            if (!prevIsTouching)  //If it is the begining of the touch
-//            {
-//                //Save touch starting position
-//                startPos = TouchInputManager.CurTouch.position;
-//            }
-//            else
-//            {
-//                //Calculate movement
-//                touchDelta = TouchInputManager.CurTouch.position - startPos;  //Delta in screen units (pixels (?))
-//                touchDelta.x = Mathf.Clamp(touchDelta.x, -INPUT_MAX_DELTA, INPUT_MAX_DELTA);
-//                touchDelta.y = Mathf.Clamp(touchDelta.y, -INPUT_MAX_DELTA, INPUT_MAX_DELTA);
-
-//                transform.Rotate(Vector3.up, touchDelta.x / 70, Space.Self);
-//                transform.Rotate(Vector3.right, -touchDelta.y / 70, Space.Self);
-//            }
-//        }
-
-//        prevIsTouching = isTouching;
-//#endif
-//    }
 
     void OnTriggerEnter(Collider other)
     {

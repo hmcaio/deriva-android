@@ -39,7 +39,7 @@ public class MyDebug : MonoBehaviour
             //If instance hasn't been set yet, grab it from the scene
             //This will only happen the first time this reference is used
             if (instance == null)
-                instance = GameObject.FindObjectOfType<MyDebug>();
+                instance = GameObject.FindAnyObjectByType<MyDebug>();
 
             return instance;
         }

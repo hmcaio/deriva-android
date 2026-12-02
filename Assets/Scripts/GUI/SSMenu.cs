@@ -20,29 +20,15 @@
 		along with Deriva.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-//#define FACEBOOK_INTEGRATION
-
 using System.Collections;
 using UnityEngine;
-
-#if UNITY_WP8
-
-using UnityEngine.Windows;
-
-#elif UNITY_ANDROID
-
-//TODO: Android reference
-
-#endif
 
 public class SSMenu : MonoBehaviour
 {
     #region FIELDS AND PROPERTIES
 
-    public Texture txtBG, txtBtn, txtView;
+    public Texture txtBG, txtBtn;
     public float showTime = 5f;
-
-    private const int superSizeFactor = 1;
 
     private bool showing;
     private Rect menuBg;
@@ -51,8 +37,6 @@ public class SSMenu : MonoBehaviour
     private int parcialHeight;
     private int btnWidth;
     private bool acceptInput;
-    private string lastScreenshot;
-    private bool isProcessing;
 
     #endregion
 
@@ -70,7 +54,7 @@ public class SSMenu : MonoBehaviour
             //If instance hasn't been set yet, grab it from the scene
             //This will only happen the first time this reference is used
             if (instance == null)
-                instance = SSMenu.FindObjectOfType<SSMenu>();
+                instance = GameObject.FindAnyObjectByType<SSMenu>();
 
             //Tells Unity not to destroy this object when loading a new scene
             DontDestroyOnLoad(instance.gameObject);
@@ -132,26 +116,8 @@ public class SSMenu : MonoBehaviour
         GUI.DrawTexture(menuBg, txtBG);
 
         //Screenshot button
-        if (!isProcessing)
-        {
-            if (GUI.Button(new Rect(15, menuBg.y + 5, btnWidth, btnWidth), txtBtn))
-            {
-                StartCoroutine(TakeScreenshot());
-            }
-        }
-
-#if FACEBOOK_INTEGRATION
-
-        if (!string.IsNullOrEmpty(lastScreenshot))
-        {
-            //Facebook button
-            if (GUI.Button(new Rect(Screen.width - btnWidth - 15, menuBg.y + 5, btnWidth, btnWidth), txtView))
-            {
-                StartCoroutine(PostInFacebook());
-            }
-        }
-
-#endif
+        if (GUI.Button(new Rect(15, menuBg.y + 5, btnWidth, btnWidth), txtBtn))
+            TakeScreenshot();
     }
 
     void ShowSSMenu(Touch startTouch, Touch endTouch, Swipe direction = Swipe.NONE)
@@ -204,103 +170,8 @@ public class SSMenu : MonoBehaviour
         StartCoroutine(Hide());
     }
 
-    IEnumerator TakeScreenshot()
+    void TakeScreenshot()
     {
-#if !UNITY_EDITOR
-#if UNITY_WP8
-
-        //Set flag so the screenshot button remains disabled until this process is over
-        isProcessing = true;
-
-        //Hide menu temporarily
-        showing = false;
-        yield return 0;
-
-        //Set name of the screenshot
-        lastScreenshot = string.Format("Deriva{0}_{1}_{2}_{3}_{4}_{5}", new object[] { System.DateTime.Now.Year, System.DateTime.Now.Month, System.DateTime.Now.Day, System.DateTime.Now.Hour, System.DateTime.Now.Minute, System.DateTime.Now.Second});
-        //Take screenshot
-        Application.CaptureScreenshot(lastScreenshot + ".png", superSizeFactor);
-
-        yield return 0;  //Distribute process in parts
-
-        showing = true;  //Show menu again
-
-        yield return new WaitForSeconds(1f);  //Wait to make sure screenshot was captured
-
-        //Rotate screenshot 90 degrees anti-clockwise (portrait to landscape)
-
-        //Create an auxiliary texture
-        Texture2D txt = new Texture2D(Screen.height, Screen.width, TextureFormat.ARGB32, false);
-        //Load screenshot from memory
-        txt.LoadImage(File.ReadAllBytes(Application.dataPath + "/" + lastScreenshot + ".png"));
-        //This array represents the pixels of the portrait image
-        Color[] src = txt.GetPixels();
-
-        yield return 0;  //Distribute process in parts
-
-        //This array will represent the pixels of the resulting landscape image
-        Color[] dest = new Color[src.Length];
-
-        //Fill the destiny array with the swapped values
-        int n = txt.width, m = txt.height;
-        int i, j;
-        for (int k = 0; k < src.Length; k++)
-        {
-            i = n - 1 - (k / m);
-            j = k % m;
-            dest[k] = src[n * (m - 1 - j) + n - i - 1];
-        }
-
-        yield return 0;  //Distribute process in parts
-
-        //Apply pixel color values to texture
-        if (!txt.Resize(Screen.width, Screen.height))
-            StaticInterop.FireVibrate(200);
-        txt.SetPixels(dest);
-        txt.Apply();
-
-        yield return 0;  //Distribute process in parts
-
-        StaticInterop.bytes = txt.EncodeToPNG();
-        StaticInterop.FireSaveSSToLibrary(lastScreenshot);  //Finally, save screenshot to device library
-
-        //Free memory from auxiliary texture
-        Resources.UnloadUnusedAssets();
-
-        //Set flag to enable screenshot button again
-        isProcessing = false;
-
-#elif UNITY_ANDROID
-
-        //TODO
-
-#endif
-#endif
-
-        yield return 0;
+        // TODO(F006): capture and save to the gallery.
     }
-
-#if FACEBOOK_INTEGRATION
-
-    private IEnumerator PostInFacebook()
-    {
-#if !UNITY_EDITOR
-#if UNITY_WP8
-
-        while (isProcessing)
-            yield return 0;
-	    
-        StaticInterop.FirePostScreenshot(/*File.ReadAllBytes(Application.dataPath + "/" + lastScreenshot + ".png")*/);
-
-#elif UNITY_ANDROID
-
-        //TODO
-
-#endif
-#endif
-
-        yield return 0;
-    }
-
-#endif
 }

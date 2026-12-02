@@ -46,7 +46,7 @@ public class AudioManager : MonoBehaviour
             //If instance hasn't been set yet, grab it from the scene
             //This will only happen the first time this reference is used
             if (instance == null)
-                instance = GameObject.FindObjectOfType<AudioManager>();
+                instance = GameObject.FindAnyObjectByType<AudioManager>();
 
             //Tells Unity not to destroy this object when loading a new scene
             DontDestroyOnLoad(instance.gameObject);
@@ -71,6 +71,7 @@ public class AudioManager : MonoBehaviour
                 Destroy(this.gameObject);
         }
 
+        source = GetComponent<AudioSource>();
         audioTracks = new List<string>();
         foreach (string path in Constants.paths)
             audioTracks.Add(path);
@@ -82,6 +83,7 @@ public class AudioManager : MonoBehaviour
     #region FIELDS AND PROPERTIES
 
     private List<string> audioTracks;
+    private AudioSource source;
     public enum AudioTracks { MENU, STAGE_1_BEGINNING, STAGE_1_MIDDLE };
     enum State { NONE, PLAYING, STOPPED, FADING_IN, FADING_OUT };
     State state;
@@ -106,7 +108,7 @@ public class AudioManager : MonoBehaviour
 
     void Start()
     {
-        behaviour = new Behaviour1(audio);
+        behaviour = new Behaviour1(source);
         colorBlender1 = new ColorBlender(behaviour, fractalLowColor, fractalHighColor, smoothing);
         colorBlender2 = new ColorBlender(behaviour, bigFractalLowColor, bigFractalHighColor, smoothing);
 
@@ -180,11 +182,11 @@ public class AudioManager : MonoBehaviour
         yield return StartCoroutine(StartFadeOut(fadeOut));
 
         //Load at runtime the AudioClip, adjust audio settings and play audio
-        audio.clip = LoadAudioClip(track);
-        audio.loop = loop;
-        audio.volume = 0f;
+        source.clip = LoadAudioClip(track);
+        source.loop = loop;
+        source.volume = 0f;
         finalVolume = Mathf.Clamp(finalVolume, 0f, 1f);
-        audio.Play();
+        source.Play();
         UnloadAudioClip();
 
         state = State.FADING_IN;  //Change the state of the manager
@@ -193,11 +195,11 @@ public class AudioManager : MonoBehaviour
             float rate = finalVolume / time;
             for (float timer = 0f; timer < time; timer += Time.deltaTime)
             {
-                audio.volume += rate * Time.deltaTime;
+                source.volume += rate * Time.deltaTime;
                 yield return 0;
             }
         }
-        audio.volume = finalVolume;
+        source.volume = finalVolume;
         state = State.PLAYING;  //Change the state of the manager
     }
 
@@ -211,15 +213,15 @@ public class AudioManager : MonoBehaviour
         state = State.FADING_OUT;  //Change the state of the manager
         if (time > 0)  //The fade effect
         {
-            float rate = audio.volume / time;
+            float rate = source.volume / time;
             for (float timer = 0f; timer < time; timer += Time.deltaTime)
             {
-                audio.volume -= rate * Time.deltaTime;
+                source.volume -= rate * Time.deltaTime;
                 yield return 0;
             }
         }
-        audio.volume = 0f;
-        audio.Stop();
+        source.volume = 0f;
+        source.Stop();
         state = State.STOPPED;  //Change the state of the manager
     }
 
@@ -236,7 +238,7 @@ public class AudioManager : MonoBehaviour
                 //For one shots, check if music is over to launch event
                 if (OnTrackEnded != null)
                 {
-                    if (!audio.isPlaying)
+                    if (!source.isPlaying)
                     {
                         OnTrackEnded();
                         OnTrackEnded = null;  //Disconnect listener
