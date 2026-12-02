@@ -11,7 +11,7 @@ The game installs on the author's phone and is controlled as the 2014 Windows Ph
 | Hold the Tutorial circle (start scene) | Nave thrusts |
 | Hold anywhere (Stage) | Nave thrusts |
 | Drag | Steers, relative to where the finger landed |
-| Lift the finger in free flight | Sightseeing: no thrust, tilt steers relative to the tilt at lift-off |
+| Lift the finger in free flight | Sightseeing: no thrust, tilt steers relative to the tilt at lift-off. Top edge away: nose down. A side down: turns to that side |
 | Swipe down from the top quarter | Screenshot menu |
 | Back | Quits |
 
@@ -36,3 +36,4 @@ The game installs on the author's phone and is controlled as the 2014 Windows Ph
 
 - Keep the screen awake during play: Sightseeing has no touch, so the phone would dim.
 - The test device runs Android 11.
+- Tilt is read as angles, not as the raw acceleration components 2014 used: held near upright, those pitched the same way for either tip. A side down turns to that side, which 2014's code does the other way round on Android.

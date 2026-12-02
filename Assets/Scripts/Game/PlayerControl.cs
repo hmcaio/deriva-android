@@ -47,11 +47,13 @@ public class PlayerControl : MonoBehaviour
 
     const int INPUT_MAX_DELTA = 100;
     const int ANGLE_MAX = 2;
+    //2014 locked the game to this rate and turned the Nave by a fixed amount each frame
+    const float FPS_2014 = 45f;
 
     private float currentX, currentY;
     private Vector3 autoPilotDest;
     private Vector3 input;
-    private Vector2 accelBase;
+    private Vector2 tiltBase;  //TiltAngles when the finger lifted
 
     private Touch t;
     private bool isTouching, prevIsTouching;
@@ -70,8 +72,6 @@ public class PlayerControl : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         oldState = PlayerState.STRAIGHT;
-
-        Application.targetFrameRate = 45;  //For debug purposes only
     }
 
     void OnEnable()
@@ -106,6 +106,8 @@ public class PlayerControl : MonoBehaviour
 
     void Update()
     {
+        float frames2014 = Time.deltaTime * FPS_2014;  //How many 2014 frames this one lasts
+
 #if UNITY_EDITOR || UNITY_STANDALONE
 
         //For debug purposes only
@@ -121,7 +123,7 @@ public class PlayerControl : MonoBehaviour
 
                 break;
             case PlayerState.AUTO_PILOT:
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(autoPilotDest - transform.position), 1f);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(autoPilotDest - transform.position), 1f * frames2014);
 
                 if (Vector3.Distance(transform.position, autoPilotDest) < 0.5f)
                 {
@@ -155,7 +157,7 @@ public class PlayerControl : MonoBehaviour
 
                 break;
             case PlayerState.AUTO_PILOT:
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(autoPilotDest - transform.position), 0.5f);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(autoPilotDest - transform.position), 0.5f * frames2014);
 
                 if (Vector3.Distance(transform.position, autoPilotDest) < 0.5f)
                 {
@@ -186,14 +188,14 @@ public class PlayerControl : MonoBehaviour
                         touchDelta.x = Mathf.Clamp(touchDelta.x, -INPUT_MAX_DELTA, INPUT_MAX_DELTA);
                         touchDelta.y = Mathf.Clamp(touchDelta.y, -INPUT_MAX_DELTA, INPUT_MAX_DELTA);
 
-                        transform.Rotate(Vector3.up, touchDelta.x / 70, Space.Self);
-                        transform.Rotate(Vector3.right, -touchDelta.y / 70, Space.Self);
+                        transform.Rotate(Vector3.up, touchDelta.x / 70 * frames2014, Space.Self);
+                        transform.Rotate(Vector3.right, -touchDelta.y / 70 * frames2014, Space.Self);
                     }
                 }
                 else
                 {
                     //Save accelerometer status for rotation reference
-                    accelBase = new Vector2(Input.acceleration.x, Input.acceleration.y);
+                    tiltBase = TiltAngles(Input.acceleration);
                     
                     state = PlayerState.SIGHTSEEING;
                 }
@@ -209,8 +211,7 @@ public class PlayerControl : MonoBehaviour
                 
                 if (!isTouching)
                 {
-                    input.x = CalcV(Input.acceleration.y);
-                    input.y = CalcH(Input.acceleration.x);
+                    input = TiltTurn(Input.acceleration);
                     gameObject.transform.Rotate(input * rotation * Time.deltaTime, Space.Self);
                 }
                 else
@@ -228,17 +229,36 @@ public class PlayerControl : MonoBehaviour
 #endif
     }
 
+    //Pitch and roll in degrees from the gravity vector. Raw components would not do: held
+    //upright, tipping the phone either way changes acceleration.y alike.
+    static Vector2 TiltAngles(Vector3 a)
+    {
+        return new Vector2(
+            Mathf.Atan2(-a.z, -a.y),  //0 upright, 90 flat with the screen up
+            Mathf.Atan2(a.x, Mathf.Sqrt(a.y * a.y + a.z * a.z))) * Mathf.Rad2Deg;  //Positive: right side down
+    }
+
+    //Turn rates: top edge away pitches the nose down, a side down turns to that side
+    Vector3 TiltTurn(Vector3 acceleration)
+    {
+        Vector2 now = TiltAngles(acceleration);
+        float pitch = Mathf.DeltaAngle(tiltBase.x, now.x) * Mathf.Deg2Rad;
+        float roll = (now.y - tiltBase.y) * Mathf.Deg2Rad;
+
+        return new Vector3(CalcV(Mathf.Sin(pitch)), CalcH(Mathf.Sin(roll)), 0);
+    }
+
     float CalcV(float input)
     {
         return Mathf.Clamp(
-            ((maxRot - minRot) / (vUp + vDown)) * (input - accelBase.y - vUp) + maxRot, 
+            ((maxRot - minRot) / (vUp + vDown)) * (input - vUp) + maxRot,
             minRot, maxRot);
     }
 
     float CalcH(float input)
     {
-        return -Mathf.Clamp(
-            ((maxRot - minRot) / (hUp + hDown)) * (input - accelBase.x - hUp) + maxRot, 
+        return Mathf.Clamp(
+            ((maxRot - minRot) / (hUp + hDown)) * (input - hUp) + maxRot,
             minRot, maxRot);
     }
 

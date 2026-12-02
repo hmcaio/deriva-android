@@ -21,7 +21,7 @@ Out:
 
 - Installs by `adb install` and plays `Scene0` through `Scene1` on the author's phone (Android 11) with no crash in a 10 minute session.
 - Looks like the 2014 build: flat colors, exponential fog, audio-reactive color.
-- Holds 45 fps on `Scene1`, the frame rate the 2014 build locked to (`PlayerControl.cs:72`, `GameMaster.cs:114` in the old repo). Set `Application.targetFrameRate = 45` explicitly, since Unity on Android defaults to 30.
+- Holds 60 fps on `Scene1`. The 2014 build locked to 45, which a 60 Hz screen cannot pace evenly; the Nave keeps its 2014 turn speed. Set `Application.targetFrameRate` explicitly, since Unity on Android defaults to 30.
 - Touch gestures, back button and screenshot-to-gallery work.
 
 ## Constraints

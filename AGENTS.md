@@ -15,7 +15,7 @@ Unity 6.3 LTS Android port of Deriva (2014, Unity 4.5.5f1). Read [docs/PRD.md](d
 - One concern per commit. Do not edit `Scene1` and a prefab in the same commit (YAML diffs are noisy).
 - Merge `.unity`/`.prefab` conflicts with UnityYAMLMerge (ships with the editor).
 - New code starts with `// SPDX-License-Identifier: GPL-3.0-or-later` ([ADR 0005](docs/adr/0005-license.md)). Assets fall under `LICENSE-ASSETS`.
-- Target frame rate is 45 fps (`Application.targetFrameRate`), as in 2014.
+- Target frame rate is 60 fps (`Application.targetFrameRate`). 2014 locked to 45 and turned the Nave per frame, so per-frame amounts are scaled to that rate.
 
 ## Build and run
 

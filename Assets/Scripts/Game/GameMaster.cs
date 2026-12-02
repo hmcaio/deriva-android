@@ -108,7 +108,7 @@ public class GameMaster : MonoBehaviour
 
     void Awake()
     {
-        Application.targetFrameRate = 45;
+        Application.targetFrameRate = 60;
 
         if (instance == null)
         {
