@@ -53,7 +53,7 @@ public class PlayerControl : MonoBehaviour
     private float currentX, currentY;
     private Vector3 autoPilotDest;
     private Vector3 input;
-    private Vector2 accelBase;
+    private Vector2 tiltBase;  //TiltAngles when the finger lifted
 
     private Touch t;
     private bool isTouching, prevIsTouching;
@@ -195,7 +195,7 @@ public class PlayerControl : MonoBehaviour
                 else
                 {
                     //Save accelerometer status for rotation reference
-                    accelBase = new Vector2(Input.acceleration.x, Input.acceleration.y);
+                    tiltBase = TiltAngles(Input.acceleration);
                     
                     state = PlayerState.SIGHTSEEING;
                 }
@@ -211,8 +211,7 @@ public class PlayerControl : MonoBehaviour
                 
                 if (!isTouching)
                 {
-                    input.x = CalcV(Input.acceleration.y);
-                    input.y = CalcH(Input.acceleration.x);
+                    input = TiltTurn(Input.acceleration);
                     gameObject.transform.Rotate(input * rotation * Time.deltaTime, Space.Self);
                 }
                 else
@@ -230,17 +229,36 @@ public class PlayerControl : MonoBehaviour
 #endif
     }
 
+    //Pitch and roll in degrees from the gravity vector. Raw components would not do: held
+    //upright, tipping the phone either way changes acceleration.y alike.
+    static Vector2 TiltAngles(Vector3 a)
+    {
+        return new Vector2(
+            Mathf.Atan2(-a.z, -a.y),  //0 upright, 90 flat with the screen up
+            Mathf.Atan2(a.x, Mathf.Sqrt(a.y * a.y + a.z * a.z))) * Mathf.Rad2Deg;  //Positive: right side down
+    }
+
+    //Turn rates: top edge away pitches the nose down, a side down turns to that side
+    Vector3 TiltTurn(Vector3 acceleration)
+    {
+        Vector2 now = TiltAngles(acceleration);
+        float pitch = Mathf.DeltaAngle(tiltBase.x, now.x) * Mathf.Deg2Rad;
+        float roll = (now.y - tiltBase.y) * Mathf.Deg2Rad;
+
+        return new Vector3(CalcV(Mathf.Sin(pitch)), CalcH(Mathf.Sin(roll)), 0);
+    }
+
     float CalcV(float input)
     {
         return Mathf.Clamp(
-            ((maxRot - minRot) / (vUp + vDown)) * (input - accelBase.y - vUp) + maxRot, 
+            ((maxRot - minRot) / (vUp + vDown)) * (input - vUp) + maxRot,
             minRot, maxRot);
     }
 
     float CalcH(float input)
     {
-        return -Mathf.Clamp(
-            ((maxRot - minRot) / (hUp + hDown)) * (input - accelBase.x - hUp) + maxRot, 
+        return Mathf.Clamp(
+            ((maxRot - minRot) / (hUp + hDown)) * (input - hUp) + maxRot,
             minRot, maxRot);
     }
 
