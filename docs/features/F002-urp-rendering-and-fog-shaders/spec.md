@@ -32,4 +32,4 @@ The three scenes look as they did in 2014: flat colors fading into a periwinkle 
 - No shader errors and no pink or unsupported material.
 - Fog color, density and curve match the table.
 - Fractals and Big Fractals change color with the music; Loading cubes change color as loading advances.
-- Side-by-side check by the author passes. There is no 2014 reference image yet (G4).
+- The author approves the look. There is no 2014 reference image (G4).
