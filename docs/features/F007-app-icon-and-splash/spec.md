@@ -22,3 +22,4 @@ The 2014 phone build had its own icon and splash screen. They live in the Window
 ## Decisions
 
 - The 336 px tile is enough: an adaptive icon shows it at 288 px, so nothing is enlarged.
+- The splash artwork sits 92 px lower than in the 2014 file, which leaves it high: phones wider than 16:9 crop top and bottom, and the mark nearly touched the top edge. The strip uncovered at the top is mirrored background.
