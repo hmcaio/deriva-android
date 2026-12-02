@@ -27,7 +27,7 @@ Out:
 
 ## Constraints
 
-- Music and models are by Jéssica Garcia ([ADR 0005](adr/0005-license.md)). Images and other assets are assumed to be by the two authors; confirm before the repo goes public.
+- Music, models and the logo (icon and splash) are by Jéssica Garcia ([ADR 0005](adr/0005-license.md)). Other images and assets are assumed to be by the two authors; confirm before the repo goes public.
 - Source of truth for the original behavior is the 2014 repo, `hmcaio/DerivaGitHub`.
 
 ## Plan
