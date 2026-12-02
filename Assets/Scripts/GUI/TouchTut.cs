@@ -23,55 +23,22 @@
 
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class TouchTut : MonoBehaviour
 {
-    #region PERSISTENT SINGLETON STUFF
-
-    //Private reference only this class can access
-    private static TouchTut instance;
-
-    //Public reference the other classes will use
-    public static TouchTut Instance
-    {
-        get
-        {
-            //If instance hasn't been set yet, grab it from the scene
-            //This will only happen the first time this reference is used
-            if (instance == null)
-                instance = GameObject.FindAnyObjectByType<TouchTut>();
-
-            //Tells Unity not to destroy this object when loading a new scene
-            DontDestroyOnLoad(instance.gameObject);
-
-            return instance;
-        }
-    }
+    public static TouchTut Instance { get; private set; }
 
 
     void Awake()
     {
-        if (instance == null)
-        {
-            //If I am the first instance, make me the singleton
-            instance = this;
-            DontDestroyOnLoad(this);
-        }
-        else
-        {
-            //If a singleton already exists and you find another reference in scene, destroy it!
-            if (this != instance)
-                Destroy(this.gameObject);
-        }
+        Instance = this;
 
-        //Adapting to different screen sizes
-        width = Screen.width / 5;
-        centerY = 5 + (width / 2);
-        centerX = Screen.width - centerY;
-        circleRect = new Rect(centerX - width / 2, centerY - width / 2, width, width);
+        image = GetComponent<RawImage>();
+        area = (RectTransform)transform;
+        screen = (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform;
+        image.color = Color.clear;
     }
-
-    #endregion
 
 
     #region FIELDS AND PROPERTIES
@@ -80,15 +47,14 @@ public class TouchTut : MonoBehaviour
     public GameObject trailPrefab;
 
     private const float tutTime = 5f;
-    private int
-        width,
-        centerX,
-        centerY;
+    private const float margin = 5f;  //In canvas units, as the 2014 pixels on a 480 high screen
+    //Circle widths, as fractions of the screen width
+    private const float restWidth = 1f / 10, pulseWidth = 1f / 6, heldWidth = 1f / 5;
     private delegate void VisualBehaviour();
     private VisualBehaviour visBehaviour;
     private float smoothing = 0.75f;
     private Color destColor;
-    private int destWidth;
+    private float width, destWidth;
     private PlayerControl playerControl;
     private bool isFading = true;
     private bool isTouching = false;
@@ -97,19 +63,30 @@ public class TouchTut : MonoBehaviour
         get { return isTouching; }
     }
     private GameObject trail;
-    // TODO(F003): draw the circle with uGUI. Its area and color are still tracked so touching it works.
-    private Color circleColor;
-    private Rect circleRect;
+    private RawImage image;
+    private RectTransform area, screen;
 
     #endregion
 
 
     void Start()
     {
-        circleColor = Color.clear;
-        width = Screen.width / 10;
-        circleRect = new Rect(centerX - width / 2, centerY - width / 2, width, width);
-        destWidth = width;
+        image.color = Color.clear;
+        width = destWidth = restWidth;
+    }
+
+    //Bottom right, around a center that stays put while the circle changes size
+    void LateUpdate()
+    {
+        float screenWidth = screen.rect.width;
+        float center = margin + screenWidth * heldWidth / 2;
+        area.sizeDelta = Vector2.one * (width * screenWidth);
+        area.anchoredPosition = new Vector2(-center, center);
+    }
+
+    bool Contains(Vector2 point)
+    {
+        return RectTransformUtility.RectangleContainsScreenPoint(area, point, null);
     }
 
     public void Show()
@@ -155,15 +132,15 @@ public class TouchTut : MonoBehaviour
         isFading = true;
         destColor = originalColor;
         destColor.a = 0.25f;
-        while (Mathf.Abs(circleColor.a - destColor.a) > 0.01f)  //The fade effect
+        while (Mathf.Abs(image.color.a - destColor.a) > 0.01f)  //The fade effect
         {
-            circleColor = Color.Lerp(circleColor, destColor, smoothing * Time.deltaTime);
+            image.color = Color.Lerp(image.color, destColor, smoothing * Time.deltaTime);
             yield return 0;
         }
         //destColor = circleColor;
-        circleColor = destColor;
+        image.color = destColor;
         destColor = originalColor;
-        destWidth = Screen.width / 5;
+        destWidth = heldWidth;
         isFading = false;
 
         visBehaviour = Pulsate;  //The initial visual behaviour is to pulsate
@@ -184,13 +161,12 @@ public class TouchTut : MonoBehaviour
     void Pulsate()
     {
         //Make a pulsing animation to catch the player's attention and induce him/her to touch the tutorial
-        width = (int)Mathf.Lerp(Screen.width / 10, Screen.width / 6, Mathf.PingPong(Time.time, 1f) / 1f);
-        circleRect = new Rect(centerX - width / 2, centerY - width / 2, width, width);
+        width = Mathf.Lerp(restWidth, pulseWidth, Mathf.PingPong(Time.time, 1f) / 1f);
     }
 
     void WaitForFirstTouch(Touch touch)
     {
-        if (circleRect.Contains(touch.position))  //Check if the touch was inside the tutorial
+        if (Contains(touch.position))  //Check if the touch was inside the tutorial
         {
             visBehaviour = Smooth;  //Change to smoothly expand and shrink with touch behaviour
 
@@ -206,21 +182,20 @@ public class TouchTut : MonoBehaviour
 
     void Smooth()
     {
-        if (Mathf.Abs(circleColor.a - destColor.a) > 0.01f)
+        if (Mathf.Abs(image.color.a - destColor.a) > 0.01f)
         {
-            circleColor = Color.Lerp(circleColor, destColor, 4f * smoothing * Time.deltaTime);
-            width = (int)Mathf.Lerp(width, destWidth, 4f * smoothing * Time.deltaTime);
-            circleRect = new Rect(centerX - width / 2, centerY - width / 2, width, width);
+            image.color = Color.Lerp(image.color, destColor, 4f * smoothing * Time.deltaTime);
+            width = Mathf.Lerp(width, destWidth, 4f * smoothing * Time.deltaTime);
         }
     }
 
     void OnTouchingHandler(Touch touch)
     {
-        if (circleRect.Contains(touch.position))  //Touching inside the tutorial
+        if (Contains(touch.position))  //Touching inside the tutorial
         {
             isTouching = true;
             destColor = originalColor;
-            destWidth = Screen.width / 5;
+            destWidth = heldWidth;
         }
         else  //Touching outside the tutorial
         {
@@ -228,7 +203,7 @@ public class TouchTut : MonoBehaviour
             isTouching = false;
             destColor = originalColor;
             destColor.a = 0.25f;
-            destWidth = Screen.width / 10;
+            destWidth = restWidth;
         }
     }
 
@@ -238,7 +213,7 @@ public class TouchTut : MonoBehaviour
         isTouching = false;
         destColor = originalColor;
         destColor.a = 0.25f;
-        destWidth = Screen.width / 10;
+        destWidth = restWidth;
     }
 
     public void ChangeToStep2()
@@ -262,7 +237,7 @@ public class TouchTut : MonoBehaviour
         for (int i = 0; i < 20; i++)
         {
             //Reset to starting position
-            trail.transform.position = Camera.main.ScreenToWorldPoint(new Vector3(centerX, centerY, 10));
+            trail.transform.position = Camera.main.ScreenToWorldPoint(new Vector3(area.position.x, area.position.y, 10));
 
             //Reactivate trail
             trail.SetActive(true);
@@ -296,12 +271,12 @@ public class TouchTut : MonoBehaviour
     {
         isFading = true;
         destColor = Color.clear;
-        while (Mathf.Abs(circleColor.a - destColor.a) > 0.01f)  //The fade effect
+        while (Mathf.Abs(image.color.a - destColor.a) > 0.01f)  //The fade effect
         {
-            circleColor = Color.Lerp(circleColor, destColor, smoothing * Time.deltaTime);
+            image.color = Color.Lerp(image.color, destColor, smoothing * Time.deltaTime);
             yield return 0;
         }
-        circleColor = destColor;
+        image.color = destColor;
         isFading = false;
 
         if (callback != null)
