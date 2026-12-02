@@ -34,7 +34,9 @@ One commit each.
 
 - No compile errors in the Editor; Android player scripts compile.
 - Scenes miss no script or material; missing meshes are G1 and G2 only.
-- A scripted Play mode run, teleporting the Nave into each trigger, went through start scene, loading, `Scene1`, both activators, Portal and reload. Not yet played by hand.
+- A scripted Play mode run, teleporting the Nave into each trigger, went through start scene, loading, `Scene1`, both activators, Portal and reload.
+- Played by hand by the author in the Editor: movement, loading, stage, mouse steering and Portal reload work.
+- Everything with the two custom shaders renders white: they fail to compile, so Unity uses their `Diffuse` fallback (F002).
 - Deleted besides the Windows Phone blocks: `StaticInterop` (its only content) and `PreProSound` (offline tool, in no scene, wrote only on Windows Phone). `Assets/t.bytes`, its output, is now unused.
 - Legacy GUI draws nothing until F003. The fade and the Tutorial circle's touch area still work.
 - Layer 5 is Unity's built-in `UI`, so the 2014 layer 17 is renamed `LegacyUI`.
