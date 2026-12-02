@@ -23,7 +23,7 @@ The Nave flying itself to a destination, with no player input. Used to pull the 
 _Avoid_: Autopilot, auto-fly
 
 **Tutorial circle**:
-The pulsing translucent circle at the bottom right that invites the first touch. The Nave thrusts only while it is held. It disappears the first time the player is freed.
+The pulsing translucent circle at the bottom right that invites the first touch. In the start scene the Nave thrusts only while it is held. It disappears the first time the player is freed.
 _Avoid_: Touch tutorial, tut
 
 ### World
